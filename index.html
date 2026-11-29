@@ -1846,8 +1846,8 @@ function renderSups() {
       '<div style="display:flex;gap:.35rem;flex-wrap:wrap">' + (wa ? '<a class="btn btn-sm btn-secondary" href="https://wa.me/' + (wa.length <= 11 ? '55' + wa : wa) + '" target="_blank">WhatsApp</a>' : '') +
       '<button class="btn btn-sm btn-secondary" onclick="supForm(\'' + x.id + '\')">Editar</button><button class="btn btn-sm btn-ghost" onclick="supDel(\'' + x.id + '\')">Excluir</button></div></div>' +
       '<div style="margin-top:.75rem;border-top:1px solid var(--border);padding-top:.6rem">' +
-      (pr.length ? pr.map(function(p) { return '<div style="display:flex;justify-content:space-between;gap:.5rem;font-size:.82rem;padding:.3rem 0"><div><b>' + esc(p.product) + '</b><div style="color:var(--muted);font-size:.75rem">' + tiersTxt(p.tiers) + '</div></div><button class="btn btn-sm btn-ghost" onclick="priceDel(\'' + p.id + '\')">x</button></div>'; }).join('') : '<div style="font-size:.8rem;color:var(--muted)">Sem preços cadastrados.</div>') +
-      '<div style="display:grid;grid-template-columns:1fr 1.4fr auto;gap:.4rem;margin-top:.5rem"><input class="field" style="padding:.45rem .6rem;font-size:.8rem" placeholder="Produto" id="np-p-' + x.id + '"/><input class="field" style="padding:.45rem .6rem;font-size:.8rem" placeholder="6:90, 10:85, 20:82" id="np-t-' + x.id + '"/><button class="btn btn-sm btn-primary" onclick="priceAdd(\'' + x.id + '\')">+ Preço</button></div>' +
+      (pr.length ? pr.map(function(p) { PRICE_CACHE[p.id] = p; return '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.82rem;padding:.3rem 0"><div><b>' + esc(p.product) + '</b><div style="color:var(--muted);font-size:.75rem">' + tiersTxt(p.tiers) + '</div></div><div style="display:flex;gap:.25rem;flex-shrink:0"><button class="btn btn-sm btn-ghost" onclick="priceEdit(\'' + p.id + '\')">Editar</button><button class="btn btn-sm btn-ghost" onclick="priceDel(\'' + p.id + '\')">x</button></div></div>'; }).join('') : '<div style="font-size:.8rem;color:var(--muted)">Sem preços cadastrados.</div>') +
+      '<div style="display:grid;grid-template-columns:1fr 1.4fr auto;gap:.4rem;margin-top:.5rem"><input class="field" style="padding:.45rem .6rem;font-size:.8rem" placeholder="Produto" id="np-p-' + x.id + '"/><input class="field" style="padding:.45rem .6rem;font-size:.8rem" placeholder="6:90, 10:85, 20:82" id="np-t-' + x.id + '"/><button class="btn btn-sm btn-primary" id="np-b-' + x.id + '" onclick="priceAdd(\'' + x.id + '\')">+ Preço</button></div>' +
       '</div></div>';
   }).join('');
 }
@@ -1862,9 +1862,19 @@ function supSave() {
   (supEdit ? dbUpd('suppliers', supEdit, d) : dbIns('suppliers', d)).then(function(r) { if (!r) { toast('Erro ao salvar. Faça login de novo.'); return; } document.getElementById('sup-form').style.display = 'none'; toast('Fornecedor salvo!'); loadCompras(); });
 }
 function supDel(id) { if (!confirm('Excluir este fornecedor e os preços dele?')) return; dbDel('suppliers', id).then(function() { toast('Fornecedor excluído'); loadCompras(); }); }
+var PRICE_CACHE = {}, PRICE_EDIT = {};
+function priceEdit(id) {
+  var p = PRICE_CACHE[id]; if (!p) return; var sid = p.supplier_id;
+  PRICE_EDIT[sid] = id;
+  var ip = document.getElementById('np-p-' + sid), it = document.getElementById('np-t-' + sid), b = document.getElementById('np-b-' + sid);
+  ip.value = p.product; it.value = (p.tiers || []).map(function(t) { return t.q + ':' + String(t.p).replace('.', ','); }).join(', ');
+  if (b) b.textContent = 'Salvar edição';
+  it.scrollIntoView({ behavior: 'smooth', block: 'center' }); it.focus();
+}
 function priceAdd(sid) {
   var p = document.getElementById('np-p-' + sid).value.trim(), ts = parseTiers(document.getElementById('np-t-' + sid).value);
   if (!p || !ts.length) { toast('Informe o produto e os preços (ex.: 6:90, 10:85)'); return; }
+  if (PRICE_EDIT[sid]) { var eid = PRICE_EDIT[sid]; delete PRICE_EDIT[sid]; dbUpd('supplier_prices', eid, { product: p, tiers: ts }).then(function() { toast('Preço atualizado!'); loadCompras(); }); return; }
   dbIns('supplier_prices', { supplier_id: sid, product: p, tiers: ts }).then(function(r) { if (!r) { toast('Erro ao salvar. Faça login de novo.'); return; } toast('Preço salvo!'); loadCompras(); });
 }
 function priceDel(id) { if (!confirm('Excluir este preço?')) return; dbDel('supplier_prices', id).then(function() { loadCompras(); }); }
