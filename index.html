@@ -1846,7 +1846,7 @@ function renderSups() {
       '<div style="display:flex;gap:.35rem;flex-wrap:wrap">' + (wa ? '<a class="btn btn-sm btn-secondary" href="https://wa.me/' + (wa.length <= 11 ? '55' + wa : wa) + '" target="_blank">WhatsApp</a>' : '') +
       '<button class="btn btn-sm btn-secondary" onclick="supForm(\'' + x.id + '\')">Editar</button><button class="btn btn-sm btn-ghost" onclick="supDel(\'' + x.id + '\')">Excluir</button></div></div>' +
       '<div style="margin-top:.75rem;border-top:1px solid var(--border);padding-top:.6rem">' +
-      (pr.length ? pr.map(function(p) { PRICE_CACHE[p.id] = p; return '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.82rem;padding:.3rem 0"><div><b>' + esc(p.product) + '</b><div style="color:var(--muted);font-size:.75rem">' + tiersTxt(p.tiers) + '</div></div><div style="display:flex;gap:.25rem;flex-shrink:0"><button class="btn btn-sm btn-ghost" onclick="priceEdit(\'' + p.id + '\')">Editar</button><button class="btn btn-sm btn-ghost" onclick="priceDel(\'' + p.id + '\')">x</button></div></div>'; }).join('') : '<div style="font-size:.8rem;color:var(--muted)">Sem preços cadastrados.</div>') +
+      (pr.length ? pr.map(function(p) { PRICE_CACHE[p.id] = p; return '<div style="display:flex;justify-content:space-between;align-items:center;gap:.5rem;font-size:.82rem;padding:.3rem 0"><div style="display:flex;gap:.55rem;align-items:center">' + priceThumb(p, 40) + '<div><b>' + esc(p.product) + '</b><div style="color:var(--muted);font-size:.75rem">' + tiersTxt(p.tiers) + '</div></div></div><div style="display:flex;gap:.25rem;flex-shrink:0"><button class="btn btn-sm btn-ghost" onclick="priceFoto(\'' + p.id + '\')">Foto</button><button class="btn btn-sm btn-ghost" onclick="priceEdit(\'' + p.id + '\')">Editar</button><button class="btn btn-sm btn-ghost" onclick="priceDel(\'' + p.id + '\')">x</button></div></div>'; }).join('') : '<div style="font-size:.8rem;color:var(--muted)">Sem preços cadastrados.</div>') +
       '<div style="display:grid;grid-template-columns:1fr 1.4fr auto;gap:.4rem;margin-top:.5rem"><input class="field" style="padding:.45rem .6rem;font-size:.8rem" placeholder="Produto" id="np-p-' + x.id + '"/><input class="field" style="padding:.45rem .6rem;font-size:.8rem" placeholder="6:90, 10:85, 20:82" id="np-t-' + x.id + '"/><button class="btn btn-sm btn-primary" id="np-b-' + x.id + '" onclick="priceAdd(\'' + x.id + '\')">+ Preço</button></div>' +
       '</div></div>';
   }).join('');
@@ -1863,6 +1863,34 @@ function supSave() {
 }
 function supDel(id) { if (!confirm('Excluir este fornecedor e os preços dele?')) return; dbDel('suppliers', id).then(function() { toast('Fornecedor excluído'); loadCompras(); }); }
 var PRICE_CACHE = {}, PRICE_EDIT = {};
+function normNome(x) { return String(x || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim(); }
+function priceImg(p) {
+  if (p.img) return p.img;
+  var n = normNome(p.product), hit = (PRODS || []).filter(function(x) { return normNome(x.name) === n; })[0];
+  var m = hit && (hit.media || []).filter(function(x) { return (x.type || 'image') === 'image'; })[0];
+  return m ? (m.data || m) : '';
+}
+function priceThumb(p, s) {
+  var u = priceImg(p), st = 'width:' + s + 'px;height:' + s + 'px;border-radius:8px;flex-shrink:0;';
+  return u ? '<img src="' + esc(u) + '" loading="lazy" alt="" style="' + st + 'object-fit:cover;cursor:pointer" onclick="window.open(this.src)"/>' : '<div style="' + st + 'background:var(--subtle);border:1px dashed var(--border);display:flex;align-items:center;justify-content:center;font-size:.6rem;color:var(--muted)">sem foto</div>';
+}
+function priceFoto(id) {
+  var inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*';
+  inp.onchange = function() {
+    var f = inp.files && inp.files[0]; if (!f) return; toast('Enviando foto...');
+    ensureAuth().then(function(tok) {
+      if (!tok) { toast('Faça login no Admin de novo.'); return; }
+      return shrinkImage(f).then(function(blob) {
+        var path = 'fornecedor-' + Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.jpg';
+        return fetch(SUPA_URL + '/storage/v1/object/produtos/' + path, { method: 'POST', headers: { 'apikey': SUPA_KEY, 'Authorization': 'Bearer ' + tok, 'Content-Type': 'image/jpeg', 'x-upsert': 'true' }, body: blob }).then(function(r) {
+          if (!r.ok) { toast('Erro ao enviar a foto.'); return; }
+          return dbUpd('supplier_prices', id, { img: SUPA_URL + '/storage/v1/object/public/produtos/' + path }).then(function() { toast('Foto salva!'); loadCompras(); });
+        });
+      });
+    });
+  };
+  inp.click();
+}
 function priceEdit(id) {
   var p = PRICE_CACHE[id]; if (!p) return; var sid = p.supplier_id;
   PRICE_EDIT[sid] = id;
@@ -1884,7 +1912,7 @@ function simLoad() {
   document.getElementById('sim-freight').value = x ? (x.freight || 0) : 0;
   document.getElementById('sim-items').innerHTML = pr.length ? pr.map(function(p, i) {
     var c = tierPrice(p.tiers, 10), sug = Math.max(9.9, Math.round(c * 1.8 / 10) * 10 - 0.1);
-    return '<div style="display:grid;grid-template-columns:1.6fr .7fr 1fr;gap:.5rem;align-items:end;margin-bottom:.6rem"><div style="font-size:.85rem;font-weight:700">' + esc(p.product) + '<div style="font-size:.72rem;color:var(--muted);font-weight:400">' + tiersTxt(p.tiers) + '</div></div>' +
+    return '<div style="display:grid;grid-template-columns:1.6fr .7fr 1fr;gap:.5rem;align-items:end;margin-bottom:.6rem"><div style="display:flex;gap:.6rem;align-items:center">' + priceThumb(p, 56) + '<div style="font-size:.85rem;font-weight:700">' + esc(p.product) + '<div style="font-size:.72rem;color:var(--muted);font-weight:400">' + tiersTxt(p.tiers) + '</div></div></div>' +
       '<div><label style="font-size:.7rem">Qtd</label><input class="field" type="number" min="0" value="0" data-sim="q" data-i="' + i + '" oninput="simCalc()" style="padding:.45rem .6rem"/></div>' +
       '<div><label style="font-size:.7rem">Vender por (R$)</label><input class="field" type="number" step="0.01" value="' + sug.toFixed(2) + '" data-sim="v" data-i="' + i + '" oninput="simCalc()" style="padding:.45rem .6rem"/></div></div>';
   }).join('') : '<p style="font-size:.85rem;color:var(--muted)">Cadastre os preços desse fornecedor acima.</p>';
