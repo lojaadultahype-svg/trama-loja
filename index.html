@@ -849,14 +849,14 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         </div>
         <div id="orc-itens" style="margin-top:.8rem"></div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:.8rem">
-          <div><label style="font-size:.75rem;font-weight:700">Desconto</label>
-            <div style="display:flex;gap:.3rem"><select class="field" id="orc-dtipo" onchange="orcCalc()" style="width:70px;padding:.5rem"><option value="v">R$</option><option value="p">%</option></select><input class="field" id="orc-dval" type="number" step="0.01" min="0" value="0" oninput="orcCalc()"/></div></div>
+          <div><label style="font-size:.75rem;font-weight:700">Desconto ou valor fechado</label>
+            <div style="display:flex;gap:.3rem"><select class="field" id="orc-dtipo" onchange="orcCalc()" style="width:auto;padding:.5rem"><option value="t">Fechei por R$</option><option value="v">Desconto R$</option><option value="p">Desconto %</option></select><input class="field" id="orc-dval" type="number" step="0.01" min="0" value="" placeholder="0,00" oninput="orcCalc()"/></div></div>
           <div><label style="font-size:.75rem;font-weight:700">Pagamento</label>
             <select class="field" id="orc-pag" onchange="orcCalc()"><option value="pix">Pix</option><option value="entrega">Na entrega/retirada</option><option value="dinheiro">Dinheiro</option></select></div>
           <div><label style="font-size:.75rem;font-weight:700">Validade</label><input class="field" id="orc-val" placeholder="ex.: até sábado"/></div>
           <div><label style="font-size:.75rem;font-weight:700">Frete por peça (seu custo)</label><input class="field" id="orc-frete" type="number" step="0.01" value="8" oninput="orcCalc()"/></div>
         </div>
-        <label style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;margin-top:.6rem"><input type="checkbox" id="orc-pixdesc" checked onchange="orcCalc()"/> Dar também os 10% do Pix (soma com o desconto acima)</label>
+        <label style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;margin-top:.6rem"><input type="checkbox" id="orc-pixdesc" checked onchange="orcCalc()"/> Dar também os 10% do Pix (soma com o desconto; não vale para "Fechei por")</label>
         <div id="orc-res" style="margin-top:1rem"></div>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem">
           <button class="btn btn-primary" onclick="orcWA()">Enviar no WhatsApp</button>
@@ -1976,8 +1976,8 @@ function orcNums() {
   var sub = 0, pecas = 0, custo = 0, semCusto = 0, fr = parseFloat(document.getElementById('orc-frete').value) || 0;
   ORC.forEach(function(it) { var q = it.q || 0; sub += it.preco * q; pecas += q; if (it.custo > 0) custo += (it.custo + fr) * q; else if (q) semCusto++; });
   var dv = parseFloat(document.getElementById('orc-dval').value) || 0, tipo = document.getElementById('orc-dtipo').value;
-  var desc = Math.min(sub, tipo === 'p' ? sub * dv / 100 : dv), base = sub - desc;
-  var pix = (document.getElementById('orc-pag').value === 'pix' && document.getElementById('orc-pixdesc').checked) ? base * PIX_DESC : 0;
+  var desc = tipo === 't' ? (dv > 0 ? sub - dv : 0) : Math.min(sub, tipo === 'p' ? sub * dv / 100 : dv), base = sub - desc;
+  var pix = (tipo !== 't' && document.getElementById('orc-pag').value === 'pix' && document.getElementById('orc-pixdesc').checked) ? base * PIX_DESC : 0;
   return { sub: sub, pecas: pecas, desc: desc, pix: pix, total: base - pix, custo: custo, semCusto: semCusto, tipo: tipo, dv: dv };
 }
 function orcCalc() {
@@ -1989,7 +1989,7 @@ function orcCalc() {
   function ln(a, b, st) { return '<div style="display:flex;justify-content:space-between;padding:.2rem 0;' + (st || '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; }
   out.innerHTML = '<div style="font-size:.9rem;border-top:1px solid var(--border);padding-top:.6rem">' +
     ln('Subtotal (' + n.pecas + ' peça' + (n.pecas === 1 ? '' : 's') + ')', brl(n.sub)) +
-    (n.desc ? ln('Desconto' + (n.tipo === 'p' ? ' (' + n.dv + '%)' : ''), '- ' + brl(n.desc)) : '') +
+    (n.desc ? ln(n.tipo === 't' ? (n.desc > 0 ? 'Desconto (valor fechado)' : 'Acréscimo (valor fechado)') : 'Desconto' + (n.tipo === 'p' ? ' (' + n.dv + '%)' : ''), (n.desc > 0 ? '- ' : '+ ') + brl(Math.abs(n.desc))) : '') +
     (n.pix ? ln('Desconto Pix (10%)', '- ' + brl(n.pix)) : '') +
     ln('<b>Total para o cliente</b>', '<b>' + brl(n.total) + '</b>', 'font-size:1.05rem') + '</div>' +
     '<div style="margin-top:.6rem;padding:.6rem .75rem;border-radius:10px;border:1px solid ' + cor + ';font-size:.82rem">' +
@@ -2003,10 +2003,10 @@ function orcTexto() {
   var t = '*Orçamento TRAMA*\n' + (nome ? 'Olá, ' + nome + '! ' : 'Olá! ') + 'Segue seu orçamento:\n\n';
   ORC.forEach(function(it) { if (!it.q) return; t += '• ' + it.q + 'x ' + (it.nome || 'Item') + (it.tam ? ' (' + it.tam + ')' : '') + ': ' + brl(it.preco * it.q) + '\n'; });
   t += '\nSubtotal: ' + brl(n.sub) + '\n';
-  if (n.desc) t += 'Desconto especial: - ' + brl(n.desc) + '\n';
+  if (n.desc > 0) t += 'Desconto especial: - ' + brl(n.desc) + '\n';
   if (n.pix) t += 'Desconto Pix (10%): - ' + brl(n.pix) + '\n';
   t += '*Total: ' + brl(n.total) + '*\n';
-  if (n.desc || n.pix) t += 'Você economiza ' + brl(n.desc + n.pix) + '\n';
+  if (n.desc > 0 || n.pix) t += 'Você economiza ' + brl(n.desc + n.pix) + '\n';
   t += 'Pagamento: ' + pagN + '\n';
   if (val) t += 'Válido ' + val + '\n';
   return t + '\nEntrega em São Félix do Xingu. Posso separar pra você?';
@@ -2021,7 +2021,7 @@ function orcCopy() {
   var t = orcTexto();
   (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { toast('Orçamento copiado!'); }, function() { prompt('Copie o texto:', t); });
 }
-function orcClear() { ORC = []; ['orc-nome', 'orc-wa', 'orc-val'].forEach(function(id) { document.getElementById(id).value = ''; }); document.getElementById('orc-dval').value = 0; orcRender(); }
+function orcClear() { ORC = []; ['orc-nome', 'orc-wa', 'orc-val'].forEach(function(id) { document.getElementById(id).value = ''; }); document.getElementById('orc-dval').value = ''; orcRender(); }
 function priceDel(id) { if (!confirm('Excluir este preço?')) return; dbDel('supplier_prices', id).then(function() { loadCompras(); }); }
 function simLoad() {
   var sid = document.getElementById('sim-sup').value, x = SUPS.filter(function(z) { return z.id === sid; })[0];
