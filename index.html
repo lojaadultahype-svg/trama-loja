@@ -1823,7 +1823,7 @@ function saveConfig() {
 var SUPS = [], SPRICES = [], supEdit = null, simLast = null;
 function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function(c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function tierPrice(tiers, q) { var ts = (tiers || []).slice().sort(function(a, b) { return a.q - b.q; }); if (!ts.length) return 0; var p = ts[0].p; ts.forEach(function(t) { if (q >= t.q) p = t.p; }); return p; }
-function parseTiers(txt) { return txt.split(/[,;\n]/).map(function(x) { var m = x.match(/(\d+)\s*[:=x-]\s*([\d.,]+)/); return m ? { q: +m[1], p: parseFloat(m[2].replace(',', '.')) } : null; }).filter(Boolean).sort(function(a, b) { return a.q - b.q; }); }
+function parseTiers(txt) { var out = [], re = /(\d+)\s*[:=]\s*(\d+(?:[.,]\d{1,2})?)/g, m; while ((m = re.exec(txt))) out.push({ q: +m[1], p: parseFloat(m[2].replace(',', '.')) }); return out.sort(function(a, b) { return a.q - b.q; }); }
 function tiersTxt(ts) { return (ts || []).map(function(t) { return t.q + ' pç: ' + brl(t.p); }).join(' · '); }
 function loadCompras() {
   Promise.all([dbGet('suppliers', 'order=created_at.asc'), dbGet('supplier_prices', 'order=created_at.asc')]).then(function(r) {
