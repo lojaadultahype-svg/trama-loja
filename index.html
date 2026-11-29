@@ -625,6 +625,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
       <button class="admin-tab active" onclick="showTab('produtos',this)">Produtos</button>
       <button class="admin-tab" onclick="showTab('pedidos',this)">Pedidos</button>
       <button class="admin-tab" onclick="showTab('compras',this)">Compras</button>
+      <button class="admin-tab" onclick="showTab('orcamento',this);orcInit()">Orçamento</button>
       <button class="admin-tab" onclick="showTab('config',this)">Config</button>
     </div>
 
@@ -834,6 +835,37 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
     </div>
 
     <!-- CONFIG -->
+    <!-- ORCAMENTO (orçamento para cliente) -->
+    <div class="admin-section" id="admin-orcamento">
+      <h2 class="font-display" style="font-size:1.5rem;margin-bottom:1rem">Orçamento</h2>
+      <div style="border:1px solid var(--border);border-radius:var(--rad);padding:1rem;margin-bottom:1rem;background:var(--card)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.6rem">
+          <div><label style="font-size:.75rem;font-weight:700">Cliente</label><input class="field" id="orc-nome" placeholder="Nome do cliente" oninput="orcCalc()"/></div>
+          <div><label style="font-size:.75rem;font-weight:700">WhatsApp do cliente</label><input class="field" id="orc-wa" placeholder="94 99999-9999" inputmode="tel"/></div>
+        </div>
+        <div style="display:flex;gap:.5rem;margin-top:.8rem;flex-wrap:wrap">
+          <select class="field" id="orc-prod" style="flex:1;min-width:200px"></select>
+          <button class="btn btn-primary btn-sm" onclick="orcAdd()">+ Adicionar</button>
+        </div>
+        <div id="orc-itens" style="margin-top:.8rem"></div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.6rem;margin-top:.8rem">
+          <div><label style="font-size:.75rem;font-weight:700">Desconto</label>
+            <div style="display:flex;gap:.3rem"><select class="field" id="orc-dtipo" onchange="orcCalc()" style="width:70px;padding:.5rem"><option value="v">R$</option><option value="p">%</option></select><input class="field" id="orc-dval" type="number" step="0.01" min="0" value="0" oninput="orcCalc()"/></div></div>
+          <div><label style="font-size:.75rem;font-weight:700">Pagamento</label>
+            <select class="field" id="orc-pag" onchange="orcCalc()"><option value="pix">Pix</option><option value="entrega">Na entrega/retirada</option><option value="dinheiro">Dinheiro</option></select></div>
+          <div><label style="font-size:.75rem;font-weight:700">Validade</label><input class="field" id="orc-val" placeholder="ex.: até sábado"/></div>
+          <div><label style="font-size:.75rem;font-weight:700">Frete por peça (seu custo)</label><input class="field" id="orc-frete" type="number" step="0.01" value="8" oninput="orcCalc()"/></div>
+        </div>
+        <label style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;margin-top:.6rem"><input type="checkbox" id="orc-pixdesc" checked onchange="orcCalc()"/> Dar também os 10% do Pix (soma com o desconto acima)</label>
+        <div id="orc-res" style="margin-top:1rem"></div>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem">
+          <button class="btn btn-primary" onclick="orcWA()">Enviar no WhatsApp</button>
+          <button class="btn btn-secondary" onclick="orcCopy()">Copiar texto</button>
+          <button class="btn btn-ghost" onclick="orcClear()">Limpar</button>
+        </div>
+      </div>
+    </div>
+
     <div class="admin-section" id="admin-config">
       <h2 class="font-display" style="font-size:1.5rem;margin-bottom:1.5rem">Configuracoes</h2>
       <div style="max-width:32rem;display:flex;flex-direction:column;gap:.75rem">
@@ -1905,6 +1937,91 @@ function priceAdd(sid) {
   if (PRICE_EDIT[sid]) { var eid = PRICE_EDIT[sid]; delete PRICE_EDIT[sid]; dbUpd('supplier_prices', eid, { product: p, tiers: ts }).then(function() { toast('Preço atualizado!'); loadCompras(); }); return; }
   dbIns('supplier_prices', { supplier_id: sid, product: p, tiers: ts }).then(function(r) { if (!r) { toast('Erro ao salvar. Faça login de novo.'); return; } toast('Preço salvo!'); loadCompras(); });
 }
+var ORC = [];
+function orcInit() {
+  var s = document.getElementById('orc-prod'); if (!s) return;
+  var ps = (PRODS || []).slice().sort(function(a, b) { return String(a.name).localeCompare(String(b.name)); });
+  s.innerHTML = '<option value="">Escolha o produto...</option>' + ps.map(function(p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' · ' + brl(p.price) + '</option>'; }).join('') + '<option value="_livre">Outro item (digitar)</option>';
+  orcRender();
+}
+function orcCusto(nome) {
+  var n = normNome(nome), hit = (SPRICES || []).filter(function(x) { return normNome(x.product) === n; })[0];
+  return hit ? tierPrice(hit.tiers, 10) : 0;
+}
+function orcAdd() {
+  var id = document.getElementById('orc-prod').value; if (!id) { toast('Escolha um produto'); return; }
+  if (id === '_livre') ORC.push({ nome: '', preco: 0, custo: 0, tam: '', q: 1, sizes: [] });
+  else { var p = PRODS.filter(function(x) { return String(x.id) === id; })[0]; if (!p) return; ORC.push({ nome: p.name, preco: +p.price || 0, custo: orcCusto(p.name), tam: '', q: 1, sizes: p.sizes || [] }); }
+  document.getElementById('orc-prod').value = ''; orcRender();
+}
+function orcSet(i, k, v) { if (!ORC[i]) return; ORC[i][k] = (k === 'nome' || k === 'tam') ? v : (parseFloat(String(v).replace(',', '.')) || 0); orcCalc(); }
+function orcDel(i) { ORC.splice(i, 1); orcRender(); }
+function orcRender() {
+  var box = document.getElementById('orc-itens'); if (!box) return;
+  var inp = 'class="field" style="padding:.45rem .55rem;font-size:.82rem"';
+  box.innerHTML = ORC.length ? ORC.map(function(it, i) {
+    var tam = (it.sizes && it.sizes.length) ? '<select ' + inp + ' onchange="orcSet(' + i + ',\'tam\',this.value)"><option value="">Tam.</option>' + it.sizes.map(function(s) { return '<option' + (s === it.tam ? ' selected' : '') + '>' + esc(s) + '</option>'; }).join('') + '</select>'
+      : '<input ' + inp + ' placeholder="Tam." value="' + esc(it.tam) + '" oninput="orcSet(' + i + ',\'tam\',this.value)"/>';
+    return '<div style="display:grid;grid-template-columns:2fr .8fr .6fr 1fr 1fr auto;gap:.35rem;align-items:end;margin-bottom:.45rem">' +
+      '<div><label style="font-size:.68rem">Produto</label><input ' + inp + ' value="' + esc(it.nome) + '" oninput="orcSet(' + i + ',\'nome\',this.value)"/></div>' +
+      '<div><label style="font-size:.68rem">Tam.</label>' + tam + '</div>' +
+      '<div><label style="font-size:.68rem">Qtd</label><input ' + inp + ' type="number" min="1" value="' + it.q + '" oninput="orcSet(' + i + ',\'q\',this.value)"/></div>' +
+      '<div><label style="font-size:.68rem">Preço un.</label><input ' + inp + ' type="number" step="0.01" value="' + it.preco + '" oninput="orcSet(' + i + ',\'preco\',this.value)"/></div>' +
+      '<div><label style="font-size:.68rem;color:var(--muted)">Seu custo un.</label><input ' + inp + ' type="number" step="0.01" value="' + (it.custo || '') + '" placeholder="?" oninput="orcSet(' + i + ',\'custo\',this.value)"/></div>' +
+      '<button class="btn btn-sm btn-ghost" onclick="orcDel(' + i + ')">x</button></div>';
+  }).join('') : '<p style="font-size:.85rem;color:var(--muted)">Adicione os produtos do orçamento.</p>';
+  orcCalc();
+}
+function orcNums() {
+  var sub = 0, pecas = 0, custo = 0, semCusto = 0, fr = parseFloat(document.getElementById('orc-frete').value) || 0;
+  ORC.forEach(function(it) { var q = it.q || 0; sub += it.preco * q; pecas += q; if (it.custo > 0) custo += (it.custo + fr) * q; else if (q) semCusto++; });
+  var dv = parseFloat(document.getElementById('orc-dval').value) || 0, tipo = document.getElementById('orc-dtipo').value;
+  var desc = Math.min(sub, tipo === 'p' ? sub * dv / 100 : dv), base = sub - desc;
+  var pix = (document.getElementById('orc-pag').value === 'pix' && document.getElementById('orc-pixdesc').checked) ? base * PIX_DESC : 0;
+  return { sub: sub, pecas: pecas, desc: desc, pix: pix, total: base - pix, custo: custo, semCusto: semCusto, tipo: tipo, dv: dv };
+}
+function orcCalc() {
+  var out = document.getElementById('orc-res'); if (!out) return;
+  if (!ORC.length) { out.innerHTML = ''; return; }
+  var n = orcNums(), lucro = n.total - n.custo, pct = n.total > 0 ? lucro / n.total * 100 : 0;
+  var cor = n.semCusto ? 'var(--muted)' : (lucro < 0 ? '#ff5470' : (pct < 15 ? '#f5a623' : '#4cd964'));
+  var aviso = n.semCusto ? 'Informe o seu custo de ' + n.semCusto + ' item(ns) para ver o lucro.' : (lucro < 0 ? 'Prejuízo! Diminua o desconto.' : (pct < 15 ? 'Lucro baixo. Cuidado com o desconto.' : 'Lucro saudável.'));
+  function ln(a, b, st) { return '<div style="display:flex;justify-content:space-between;padding:.2rem 0;' + (st || '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; }
+  out.innerHTML = '<div style="font-size:.9rem;border-top:1px solid var(--border);padding-top:.6rem">' +
+    ln('Subtotal (' + n.pecas + ' peça' + (n.pecas === 1 ? '' : 's') + ')', brl(n.sub)) +
+    (n.desc ? ln('Desconto' + (n.tipo === 'p' ? ' (' + n.dv + '%)' : ''), '- ' + brl(n.desc)) : '') +
+    (n.pix ? ln('Desconto Pix (10%)', '- ' + brl(n.pix)) : '') +
+    ln('<b>Total para o cliente</b>', '<b>' + brl(n.total) + '</b>', 'font-size:1.05rem') + '</div>' +
+    '<div style="margin-top:.6rem;padding:.6rem .75rem;border-radius:10px;border:1px solid ' + cor + ';font-size:.82rem">' +
+    '<div style="font-size:.7rem;color:var(--muted);margin-bottom:.2rem">SÓ PARA VOCÊ (não vai na mensagem)</div>' +
+    ln('Seu custo (peças + frete)', brl(n.custo)) + ln('<b>Seu lucro</b>', '<b style="color:' + cor + '">' + brl(lucro) + (n.semCusto ? '' : ' (' + pct.toFixed(0) + '%)') + '</b>') +
+    '<div style="color:' + cor + ';margin-top:.2rem">' + aviso + '</div></div>';
+}
+function orcTexto() {
+  var n = orcNums(), nome = document.getElementById('orc-nome').value.trim(), val = document.getElementById('orc-val').value.trim();
+  var pagN = { pix: 'Pix', entrega: 'Na entrega/retirada', dinheiro: 'Dinheiro' }[document.getElementById('orc-pag').value];
+  var t = '*Orçamento TRAMA*\n' + (nome ? 'Olá, ' + nome + '! ' : 'Olá! ') + 'Segue seu orçamento:\n\n';
+  ORC.forEach(function(it) { if (!it.q) return; t += '• ' + it.q + 'x ' + (it.nome || 'Item') + (it.tam ? ' (' + it.tam + ')' : '') + ': ' + brl(it.preco * it.q) + '\n'; });
+  t += '\nSubtotal: ' + brl(n.sub) + '\n';
+  if (n.desc) t += 'Desconto especial: - ' + brl(n.desc) + '\n';
+  if (n.pix) t += 'Desconto Pix (10%): - ' + brl(n.pix) + '\n';
+  t += '*Total: ' + brl(n.total) + '*\n';
+  if (n.desc || n.pix) t += 'Você economiza ' + brl(n.desc + n.pix) + '\n';
+  t += 'Pagamento: ' + pagN + '\n';
+  if (val) t += 'Válido ' + val + '\n';
+  return t + '\nEntrega em São Félix do Xingu. Posso separar pra você?';
+}
+function orcWA() {
+  if (!ORC.length) { toast('Adicione produtos ao orçamento'); return; }
+  var w = document.getElementById('orc-wa').value.replace(/\D/g, ''); if (w && w.length <= 11) w = '55' + w;
+  window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(orcTexto()), '_blank');
+}
+function orcCopy() {
+  if (!ORC.length) { toast('Adicione produtos ao orçamento'); return; }
+  var t = orcTexto();
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { toast('Orçamento copiado!'); }, function() { prompt('Copie o texto:', t); });
+}
+function orcClear() { ORC = []; ['orc-nome', 'orc-wa', 'orc-val'].forEach(function(id) { document.getElementById(id).value = ''; }); document.getElementById('orc-dval').value = 0; orcRender(); }
 function priceDel(id) { if (!confirm('Excluir este preço?')) return; dbDel('supplier_prices', id).then(function() { loadCompras(); }); }
 function simLoad() {
   var sid = document.getElementById('sim-sup').value, x = SUPS.filter(function(z) { return z.id === sid; })[0];
