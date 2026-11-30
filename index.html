@@ -2126,5 +2126,131 @@ renderHome();
 </script>
 <!-- Contador de visitas (Vercel Web Analytics, gratuito) -->
 <script defer src="/_vercel/insights/script.js"></script>
+<script>
+/* ===== Idioma: Português / Español ===== */
+(function() {
+  var D = {
+    'Em breve': 'Próximamente',
+    'Estamos preparando a nova coleção da TRAMA. Moda masculina em São Félix do Xingu.': 'Estamos preparando la nueva colección de TRAMA. Moda masculina en São Félix do Xingu.',
+    'Falar no WhatsApp': 'Hablar por WhatsApp',
+    'COMPRE PELO SITE E CONFIRME NO WHATSAPP': 'COMPRA EN LA WEB Y CONFIRMA POR WHATSAPP',
+    'ENTREGA E RETIRADA EM SÃO FÉLIX DO XINGU': 'ENTREGA Y RETIRO EN SÃO FÉLIX DO XINGU',
+    '10% OFF NO PIX': '10% OFF CON PIX',
+    'RESPONDEMOS RÁPIDO NO WHATSAPP': 'RESPONDEMOS RÁPIDO POR WHATSAPP',
+    'PROVADOR VIRTUAL DISPONIVEL': 'PROBADOR VIRTUAL DISPONIBLE',
+    'PROVE EM CASA SEM COMPROMISSO': 'PRUEBA EN CASA SIN COMPROMISO',
+    'Moletons': 'Sudaderas', 'Calcas': 'Pantalones', 'Calças': 'Pantalones',
+    'Jaquetas': 'Chaquetas', 'Acessorios': 'Accesorios', 'Acessórios': 'Accesorios', 'Provador Virtual': 'Probador Virtual',
+    'Shorts e bermudas': 'Shorts y bermudas', 'Alternar tema': 'Cambiar tema',
+    'fala por você.': 'habla por ti.',
+    'Moda em São Félix do Xingu. Escolha no site, confirme pelo WhatsApp e receba em casa ou retire com a gente. Respondemos rápido!': 'Moda en São Félix do Xingu. Elige en la web, confirma por WhatsApp y recíbelo en casa o retíralo con nosotros. ¡Respondemos rápido!',
+    'Ver produtos': 'Ver productos', 'Encomenda': 'Por encargo', 'Sob encomenda': 'Por encargo', 'Novidade': 'Novedad', 'Novo': 'Nuevo', 'NOVO': 'NUEVO',
+    'Mais vendido': 'Más vendido', 'Promocao': 'Oferta', 'Promoção': 'Oferta',
+    'Entrega na cidade': 'Entrega en la ciudad', 'Prove em casa': 'Prueba en casa', '10% off no Pix': '10% off con Pix', 'Resposta rápida': 'Respuesta rápida',
+    'Destaques': 'Destacados', 'Escolha a sua': 'Elige la tuya', 'Linha jeans': 'Línea jeans', 'Todos os jeans': 'Todos los jeans',
+    'Novidades': 'Novedades', 'Chegou agora': 'Recién llegado',
+    'Toque para ampliar': 'Toca para ampliar', 'Cor:': 'Color:', 'Tamanho - toque para selecionar:': 'Talla - toca para elegir:', 'Qtd': 'Cant.',
+    'Adicionar a sacola': 'Agregar a la bolsa', 'Adicionar à sacola': 'Agregar a la bolsa', 'Confirmar pedido agora': 'Confirmar pedido ahora', 'Quero provar em casa': 'Quiero probar en casa',
+    'Levamos as peças até você em São Félix do Xingu. Você prova e paga só o que ficar.': 'Llevamos las prendas hasta ti en São Félix do Xingu. Te las pruebas y pagas solo lo que te quedes.',
+    'Compartilhar com um amigo': 'Compartir con un amigo', 'Tabela de Medidas': 'Tabla de medidas',
+    'Busto, cintura e quadril: medidas do corpo de quem veste. Comprimento: medida da peça. Tudo em cm.': 'Pecho, cintura y cadera: medidas del cuerpo de quien la usa. Largo: medida de la prenda. Todo en cm.',
+    'Descubra seu tamanho pelas suas medidas': 'Descubre tu talla con tus medidas',
+    'Peito (cm)': 'Pecho (cm)', 'Quadril (cm)': 'Cadera (cm)',
+    'Genero': 'Género', 'Gênero': 'Género', 'Feminino': 'Femenino', 'Neutro/Unissex': 'Neutro/Unisex',
+    'Encontrar meu tamanho': 'Encontrar mi talla', 'Voce tambem vai gostar': 'También te puede gustar', 'Você também vai gostar': 'También te puede gustar',
+    'Sua sacola': 'Tu bolsa', 'Sua sacola está vazia.': 'Tu bolsa está vacía.',
+    'Continuar comprando': 'Seguir comprando', 'Confirme seu pedido': 'Confirma tu pedido',
+    'Seus dados': 'Tus datos', 'Nome completo': 'Nombre completo', 'Como receber': 'Cómo recibir', 'Entrega em casa': 'Entrega a domicilio',
+    'Em São Félix do Xingu. Taxa combinada pelo WhatsApp': 'En São Félix do Xingu. Costo de envío acordado por WhatsApp',
+    'Retirar com a gente': 'Retirar con nosotros',
+    'Em São Félix do Xingu, no horário que for melhor para você. Combinamos pelo WhatsApp': 'En São Félix do Xingu, en el horario que mejor te quede. Lo acordamos por WhatsApp',
+    'Visita para provar em casa': 'Visita para probar en casa',
+    'Levamos até 6 peças, você prova e paga só o que ficar. Sem custo': 'Llevamos hasta 6 prendas, te las pruebas y pagas solo lo que te quedes. Sin costo',
+    'Bairro': 'Barrio', 'Endereço e ponto de referência': 'Dirección y punto de referencia',
+    'Entregamos somente em São Félix do Xingu - PA. A taxa de entrega é combinada pelo WhatsApp, conforme o bairro.': 'Solo entregamos en São Félix do Xingu - PA. El costo de envío se acuerda por WhatsApp, según el barrio.',
+    'Dia da visita': 'Día de la visita', 'Escolha o dia': 'Elige el día',
+    'Atendemos de segunda a sexta das 19h às 22h, sábado o dia todo e domingo até as 17h. Confirmamos o horário pelo WhatsApp.': 'Atendemos de lunes a viernes de 19h a 22h, sábado todo el día y domingo hasta las 17h. Confirmamos el horario por WhatsApp.',
+    'Pagamento': 'Pago', '10% de desconto no total': '10% de descuento en el total', 'Na entrega/retirada': 'Al recibir/retirar', 'Pague quando receber': 'Paga cuando lo recibas',
+    'Resumo do pedido': 'Resumen del pedido', 'Desconto Pix (10%)': 'Descuento Pix (10%)', 'Enviar pelo WhatsApp': 'Enviar por WhatsApp',
+    'Voce sera direcionado para conversar comigo': 'Te llevaremos a una conversación conmigo', 'Você será direcionado para conversar comigo': 'Te llevaremos a una conversación conmigo',
+    'Pedido enviado!': '¡Pedido enviado!',
+    'Obrigado por comprar na TRAMA. O WhatsApp abriu com sua sacola pronta, e a gente te responde rapidinho.': 'Gracias por comprar en TRAMA. WhatsApp se abrió con tu bolsa lista y te respondemos rapidito.',
+    'Voltar para inicio': 'Volver al inicio', 'Início': 'Inicio', 'Acerte o tamanho': 'Acierta la talla',
+    'Informe suas medidas e descubra qual tamanho e perfeito para voce!': '¡Ingresa tus medidas y descubre qué talla es perfecta para ti!',
+    '1. Selecione o produto': '1. Elige el producto', '2. Suas medidas': '2. Tus medidas',
+    'Dica: Use fita metrica. Busto = parte mais larga do peito. Cintura = parte mais fina do abdomen. Quadril = parte mais larga dos quadris.': 'Consejo: usa cinta métrica. Pecho = parte más ancha del pecho. Cintura = parte más fina del abdomen. Cadera = parte más ancha de la cadera.',
+    'Comparamos suas medidas com a tabela de tamanhos da peça. Na dúvida, te ajudamos no WhatsApp.': 'Comparamos tus medidas con la tabla de tallas de la prenda. Si tienes dudas, te ayudamos por WhatsApp.',
+    'Moda masculina com identidade e atendimento pessoal.': 'Moda masculina con identidad y atención personalizada.',
+    'Categorias': 'Categorías', 'Links': 'Enlaces', 'Sacola': 'Bolsa', 'Contato': 'Contacto', 'Escolher tamanho': 'Elegir talla',
+    'Área do lojista': 'Área del vendedor',
+    'Pedido ao fornecedor já realizado.': 'Pedido al proveedor ya realizado.', 'Fazemos a compra assim que fechar o lote.': 'Hacemos la compra en cuanto se complete el lote.',
+    'Escolha um tamanho!': '¡Elige una talla!', 'Tamanho esgotado': 'Talla agotada', 'Este produto tem tamanho único.': 'Este producto es talla única.',
+    'Informe altura e peso!': '¡Ingresa altura y peso!', 'Preencha todos os campos!': '¡Completa todos los campos!', 'Sacola vazia!': '¡Bolsa vacía!',
+    'Na visita levamos até 6 peças. Tire algumas da sacola.': 'En la visita llevamos hasta 6 prendas. Quita algunas de la bolsa.',
+    'Escolha o dia e o horário da visita!': '¡Elige el día y el horario de la visita!', 'Selecione um produto primeiro!': '¡Primero elige un producto!',
+    'Seu nome': 'Tu nombre', 'seu@email.com': 'tu@email.com', 'Seu bairro': 'Tu barrio', 'Rua, número, referência...': 'Calle, número, referencia...'
+  };
+  var F = [
+    [/ no Pix\b/g, ' con Pix'], [/\bpeças\b/g, 'prendas'], [/\bpeça\b/g, 'prenda'],
+    [/Pedido em /g, 'Pedido el '], [/[Cc]hega em /g, 'Llega el '],
+    [/Calça Jeans/g, 'Pantalón Jeans'], [/Calça jeans/g, 'Pantalón jeans'], [/Calça/g, 'Pantalón'], [/Boné/g, 'Gorra'],
+    [/Adicionado à sacola/g, 'Agregado a la bolsa'], [/Adicionado/g, 'Agregado'], [/esgotado/g, 'agotado'],
+    [/Comparamos suas medidas com /g, 'Comparamos tus medidas con '], [/a tabela padrão de tamanhos /g, 'la tabla estándar de tallas '],
+    [/a tabela de medidas deste produto/g, 'la tabla de medidas de este producto'], [/seu peito/g, 'tu pecho'], [/sua cintura/g, 'tu cintura'], [/seu quadril/g, 'tu cadera'],
+    [/o maior tamanho disponível/g, 'la talla más grande disponible'], [/o mais indicado/g, 'la más indicada'], [/ é o que fica mais próximo sem apertar\./g, ' es la que queda más cerca sin apretar.'],
+    [/Pela sua cintura de /g, 'Por tu cintura de '], [/Pela estimativa da sua cintura a partir do peso/g, 'Por la estimación de tu cintura según el peso'],
+    [/, a numeração indicada é /g, ', la talla indicada es '], [/Não foi possível comparar com a numeração deste produto\./g, 'No fue posible comparar con las tallas de este producto.'],
+    [/Estimativa pelo seu peso \(/g, 'Estimación por tu peso ('], [/ cm\)\. Para mais precisão, informe busto e cintura ou peça ajuda no WhatsApp\./g, ' cm). Para más precisión, ingresa pecho y cintura o pide ayuda por WhatsApp.'],
+    [/Seu tamanho/g, 'Tu talla'], [/Tamanho recomendado/g, 'Talla recomendada'], [/Tamanho/g, 'Talla']
+  ];
+  var ORIG = new WeakMap(), LANG = 'pt', busy = false;
+  try {
+    var q = (location.search.match(/[?&]lang=(es|pt)/) || [])[1];
+    LANG = q || localStorage.getItem('trama.lang') || ((navigator.language || '').toLowerCase().indexOf('es') === 0 ? 'es' : 'pt');
+    if (q) localStorage.setItem('trama.lang', q);
+  } catch (e) {}
+  function skip(el) { return !el || /^(SCRIPT|STYLE|TEXTAREA)$/.test(el.tagName) || (el.closest && el.closest('#view-admin, .no-tr')); }
+  function trText(s) {
+    var m = s.match(/^(\s*)([\s\S]*?)(\s*)$/), core = m[2]; if (!core) return s;
+    var star = core.match(/^(.*?)(\s*✦)$/), base = star ? star[1].trim() : core, out;
+    if (D.hasOwnProperty(base)) out = D[base];
+    else { out = base; F.forEach(function(r) { out = out.replace(r[0], r[1]); }); }
+    return m[1] + out + (star ? star[2] : '') + m[3];
+  }
+  function doNode(n) {
+    if (n.nodeType === 3) {
+      if (!n.nodeValue.trim() || skip(n.parentElement)) return;
+      var o = ORIG.get(n);
+      if (o === undefined || (n.nodeValue !== o && n.nodeValue !== trText(o))) { o = n.nodeValue; ORIG.set(n, o); }
+      var v = LANG === 'es' ? trText(o) : o; if (n.nodeValue !== v) n.nodeValue = v;
+    } else if (n.nodeType === 1) {
+      if (skip(n)) return;
+      if (n.placeholder) { if (!n.hasAttribute('data-ph-pt')) n.setAttribute('data-ph-pt', n.placeholder); var p = n.getAttribute('data-ph-pt'); n.placeholder = LANG === 'es' && D.hasOwnProperty(p) ? D[p] : p; }
+      for (var c = n.firstChild; c; c = c.nextSibling) doNode(c);
+    }
+  }
+  function run(root) { busy = true; try { doNode(root || document.body); } finally { busy = false; } }
+  function btnLabel() { document.querySelectorAll('.lang-btn').forEach(function(b) { b.textContent = LANG === 'es' ? 'PT' : 'ES'; b.title = LANG === 'es' ? 'Ver em português' : 'Ver en español'; }); }
+  window.toggleLang = function() { LANG = LANG === 'es' ? 'pt' : 'es'; try { localStorage.setItem('trama.lang', LANG); } catch (e) {} document.documentElement.lang = LANG === 'es' ? 'es' : 'pt-BR'; run(); btnLabel(); };
+  window.getLang = function() { return LANG; };
+  function addButtons() {
+    var css = 'font-weight:800;font-size:.72rem;letter-spacing:.04em;min-width:34px';
+    var th = document.querySelector('.icon-btn[onclick="toggleTheme()"]');
+    if (th) th.insertAdjacentHTML('beforebegin', '<button class="icon-btn lang-btn no-tr" onclick="toggleLang()" style="' + css + '"></button>');
+    var gw = document.getElementById('gate-wa');
+    if (gw) gw.insertAdjacentHTML('afterend', '<button class="btn btn-secondary lang-btn no-tr" onclick="toggleLang()" style="' + css + ';margin-left:.4rem"></button>');
+    btnLabel();
+  }
+  function start() {
+    addButtons(); document.documentElement.lang = LANG === 'es' ? 'es' : 'pt-BR'; run();
+    new MutationObserver(function(ms) {
+      if (busy || LANG !== 'es') return;
+      busy = true;
+      try { ms.forEach(function(m) { if (m.type === 'characterData') doNode(m.target); else m.addedNodes.forEach(function(n) { doNode(n); }); }); } finally { busy = false; }
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
+</script>
 </body>
 </html>
