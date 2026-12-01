@@ -1830,6 +1830,7 @@ function loadAdminOrders() {
   dbGet('orders', 'order=created_at.desc').then(function(r) {
     if (!r || r.length === 0) { list.innerHTML = '<p style="color:var(--muted);text-align:center;padding:2rem">Nenhum pedido ainda.</p>'; return; }
     list.innerHTML = r.map(function(o) {
+      ORDERS[o.id] = o;
       return '<div class="order-card"><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.75rem;flex-wrap:wrap;gap:.5rem">' +
         '<div><span style="font-weight:700">' + o.id + '</span><span style="font-size:.75rem;color:var(--muted);margin-left:.5rem">' + new Date(o.created_at).toLocaleString('pt-BR') + '</span></div>' +
         '<select class="field" style="width:auto;padding:.35rem .65rem;font-size:.75rem" onchange="updOrder(\'' + o.id + '\',this.value)">' +
@@ -1837,9 +1838,32 @@ function loadAdminOrders() {
         '<option' + (o.status === 'confirmado' ? ' selected' : '') + '>confirmado</option>' +
         '<option' + (o.status === 'entregue' ? ' selected' : '') + '>entregue</option></select></div>' +
         '<div style="font-weight:700">' + o.nome + '</div><div style="font-size:.78rem;color:var(--muted)">' + o.tel + (o.endereco ? ' - ' + o.endereco : '') + '</div>' +
-        '<div style="font-weight:800;margin-top:.5rem">' + brl(o.total) + '</div></div>';
+        '<div style="font-weight:800;margin-top:.5rem">' + brl(o.total) + '</div>' +
+        '<div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem;align-items:center"><select class="field" id="ol-' + o.id + '" style="width:auto;padding:.35rem .5rem;font-size:.72rem"><option value="pt">PT</option><option value="es">ES</option></select>' +
+        '<button class="btn btn-sm btn-primary" onclick="orderMsg(\'' + o.id + '\','pago')">Pagamento recebido</button>' +
+        '<button class="btn btn-sm btn-secondary" onclick="orderMsg(\'' + o.id + '\','entregue')">Pedido entregue</button>' +
+        '<button class="btn btn-sm btn-secondary" onclick="orderMsg(\'' + o.id + '\','foto')">Pedir foto</button></div></div>';
     }).join('');
   });
+}
+var ORDERS = {}, INSTA = '';
+function orderMsg(id, tipo) {
+  var o = ORDERS[id]; if (!o) return;
+  var es = (document.getElementById('ol-' + id) || {}).value === 'es';
+  var nome = String(o.nome || '').trim().split(/\s+/)[0] || '', v = brl(o.total || 0);
+  var insta = INSTA ? (es ? ' y etiquétanos en Instagram @' + INSTA : ' e marca a gente no Instagram @' + INSTA) : '';
+  var M = {
+    pago: es ? '¡Hola, ' + nome + '! Recibimos tu pago de ' + v + ' ✅\n¡Gracias por comprar en TRAMA! Ya estamos separando tu pedido. ¿Cuál es el mejor horario para la entrega?'
+             : 'Oi, ' + nome + '! Recebemos seu pagamento de ' + v + ' ✅\nObrigado por comprar na TRAMA! Já estamos separando seu pedido. Qual o melhor horário pra entrega?',
+    entregue: es ? '¡Hola, ' + nome + '! Tu pedido fue entregado ✅ ¡Gracias por elegir TRAMA!\nSi necesitas cambiar la talla, solo escríbeme.'
+                 : 'Oi, ' + nome + '! Seu pedido foi entregue ✅ Obrigado por escolher a TRAMA!\nSe precisar trocar o tamanho, é só me chamar.',
+    foto: es ? '¡Hola, ' + nome + '! Espero que te hayan gustado las prendas 🔥\nMándame una foto usándolas' + insta + '. Quien manda foto gana 10% de descuento en su próxima compra 😉'
+             : 'Oi, ' + nome + '! Espero que tenha curtido as peças 🔥\nManda uma foto usando' + insta + '. Quem manda foto ganha 10% de desconto na próxima compra 😉'
+  };
+  var w = String(o.tel || '').replace(/\D/g, ''); if (w && w.length <= 11) w = '55' + w;
+  window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(M[tipo]), '_blank');
+  var st = tipo === 'pago' ? 'confirmado' : (tipo === 'entregue' ? 'entregue' : null);
+  if (st && o.status !== st && (tipo !== 'pago' || o.status === 'pendente')) { o.status = st; dbUpd('orders', id, { status: st }).then(function() { loadAdminOrders(); }); }
 }
 function updOrder(id, status) { dbUpd('orders', id, { status: status }); }
 
