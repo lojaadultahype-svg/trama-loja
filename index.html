@@ -1840,9 +1840,9 @@ function loadAdminOrders() {
         '<div style="font-weight:700">' + o.nome + '</div><div style="font-size:.78rem;color:var(--muted)">' + o.tel + (o.endereco ? ' - ' + o.endereco : '') + '</div>' +
         '<div style="font-weight:800;margin-top:.5rem">' + brl(o.total) + '</div>' +
         '<div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem;align-items:center"><select class="field" id="ol-' + o.id + '" style="width:auto;padding:.35rem .5rem;font-size:.72rem"><option value="pt">PT</option><option value="es">ES</option></select>' +
-        '<button class="btn btn-sm btn-primary" onclick="orderMsg(\'' + o.id + '\','pago')">Pagamento recebido</button>' +
-        '<button class="btn btn-sm btn-secondary" onclick="orderMsg(\'' + o.id + '\','entregue')">Pedido entregue</button>' +
-        '<button class="btn btn-sm btn-secondary" onclick="orderMsg(\'' + o.id + '\','foto')">Pedir foto</button></div></div>';
+        '<button class="btn btn-sm btn-primary" onclick="orderMsg(\'' + o.id + '\',\'pago\')">Pagamento recebido</button>' +
+        '<button class="btn btn-sm btn-secondary" onclick="orderMsg(\'' + o.id + '\',\'entregue\')">Pedido entregue</button>' +
+        '<button class="btn btn-sm btn-secondary" onclick="orderMsg(\'' + o.id + '\',\'foto\')">Pedir foto</button></div></div>';
     }).join('');
   });
 }
