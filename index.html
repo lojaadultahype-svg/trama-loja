@@ -2019,10 +2019,9 @@ function orcTrad() {
   var nomes = ORC.map(function(it) { return String(it.nome || 'Item').replace(/\n/g, ' '); });
   var val = document.getElementById('orc-val').value.trim(), obs = document.getElementById('orc-obs').value.trim();
   if (document.getElementById('orc-lang').value !== 'es') return Promise.resolve({ nomes: nomes, val: val, obs: obs });
-  return Promise.all([orcGT(nomes.join('\n')), orcGT(val), orcGT(obs)]).then(function(r) {
-    var ns = String(r[0]).split('\n').map(function(s) { return s.trim(); });
-    if (ns.length !== nomes.length) ns = nomes.map(function(s) { return window.trES ? window.trES(s) : s; });
-    return { nomes: ns, val: r[1], obs: r[2] };
+  return Promise.all([orcGT(val), orcGT(obs)]).then(function(r) {
+    var ns = nomes.map(function(s) { return window.trES ? window.trES(s) : s; });
+    return { nomes: ns, val: r[0], obs: r[1] };
   });
 }
 function orcTexto(tr) {
