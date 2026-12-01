@@ -853,12 +853,16 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
             <div style="display:flex;gap:.3rem"><select class="field" id="orc-dtipo" onchange="orcCalc()" style="width:auto;padding:.5rem"><option value="t">Fechei por R$</option><option value="v">Desconto R$</option><option value="p">Desconto %</option></select><input class="field" id="orc-dval" type="number" step="0.01" min="0" value="" placeholder="0,00" oninput="orcCalc()"/></div></div>
           <div><label style="font-size:.75rem;font-weight:700">Pagamento</label>
             <select class="field" id="orc-pag" onchange="orcCalc()"><option value="pix">Pix</option><option value="entrega">Na entrega/retirada</option><option value="dinheiro">Dinheiro</option></select></div>
-          <div><label style="font-size:.75rem;font-weight:700">Validade</label><input class="field" id="orc-val" placeholder="ex.: até sábado"/></div>
+          <div><label style="font-size:.75rem;font-weight:700">Validade</label><input class="field" id="orc-val" placeholder="ex.: até sábado" oninput="orcMsgReset()"/></div>
+          <div><label style="font-size:.75rem;font-weight:700">Idioma da mensagem</label><select class="field" id="orc-lang" onchange="orcMsgReset()"><option value="pt">Português</option><option value="es">Español (traduz sozinho)</option></select></div>
           <div><label style="font-size:.75rem;font-weight:700">Frete por peça (seu custo)</label><input class="field" id="orc-frete" type="number" step="0.01" value="8" oninput="orcCalc()"/></div>
         </div>
         <label style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;margin-top:.6rem"><input type="checkbox" id="orc-pixdesc" checked onchange="orcCalc()"/> Dar também os 10% do Pix (não vale quando você digita o total em "Fechei por R$")</label>
+        <div style="margin-top:.8rem"><label style="font-size:.75rem;font-weight:700">Mensagem extra (opcional, escreva em português)</label><textarea class="field" id="orc-obs" rows="2" placeholder="ex.: Separei as peças pra você, posso entregar amanhã." oninput="orcMsgReset()"></textarea></div>
         <div id="orc-res" style="margin-top:1rem"></div>
+        <label id="orc-msg-lb" style="font-size:.75rem;font-weight:700;display:none;margin-top:1rem">Mensagem que vai pro cliente (pode editar antes de enviar)</label><textarea class="field" id="orc-msg" style="display:none;font-size:.8rem;line-height:1.4"></textarea>
         <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem">
+          <button class="btn btn-secondary" onclick="orcMsgReset();orcGerar()">Ver mensagem</button>
           <button class="btn btn-primary" onclick="orcWA()">Enviar no WhatsApp</button>
           <button class="btn btn-secondary" onclick="orcCopy()">Copiar texto</button>
           <button class="btn btn-ghost" onclick="orcClear()">Limpar</button>
@@ -1986,6 +1990,7 @@ function orcNums() {
 }
 function orcCalc() {
   var out = document.getElementById('orc-res'); if (!out) return;
+  orcMsgReset();
   if (!ORC.length) { out.innerHTML = ''; return; }
   var n = orcNums(), lucro = n.total - n.custo, pct = n.total > 0 ? lucro / n.total * 100 : 0;
   var cor = n.semCusto ? 'var(--muted)' : (lucro < 0 ? '#ff5470' : (pct < 15 ? '#f5a623' : '#4cd964'));
@@ -2003,35 +2008,66 @@ function orcCalc() {
     ln('Seu custo (peças + frete)', brl(n.custo)) + ln('<b>Seu lucro</b>', '<b style="color:' + cor + '">' + brl(lucro) + (n.semCusto ? '' : ' (' + pct.toFixed(0) + '%)') + '</b>') +
     '<div style="color:' + cor + ';margin-top:.2rem">' + aviso + '</div></div>';
 }
-function orcTexto() {
-  var n = orcNums(), nome = document.getElementById('orc-nome').value.trim(), val = document.getElementById('orc-val').value.trim();
-  var pagN = { pix: 'Pix', entrega: 'Na entrega/retirada', dinheiro: 'Dinheiro' }[document.getElementById('orc-pag').value];
-  var t = '*Orçamento TRAMA*\n' + (nome ? 'Olá, ' + nome + '! ' : 'Olá! ') + 'Segue seu orçamento:\n\n';
-  ORC.forEach(function(it) {
+function orcGT(txt) {
+  if (!String(txt || '').trim()) return Promise.resolve(txt || '');
+  return fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=es&dt=t&q=' + encodeURIComponent(txt))
+    .then(function(r) { return r.json(); })
+    .then(function(r) { return (r[0] || []).map(function(x) { return x[0]; }).join(''); })
+    .catch(function() { return window.trES ? txt.split('\n').map(window.trES).join('\n') : txt; });
+}
+function orcTrad() {
+  var nomes = ORC.map(function(it) { return String(it.nome || 'Item').replace(/\n/g, ' '); });
+  var val = document.getElementById('orc-val').value.trim(), obs = document.getElementById('orc-obs').value.trim();
+  if (document.getElementById('orc-lang').value !== 'es') return Promise.resolve({ nomes: nomes, val: val, obs: obs });
+  return Promise.all([orcGT(nomes.join('\n')), orcGT(val), orcGT(obs)]).then(function(r) {
+    var ns = String(r[0]).split('\n').map(function(s) { return s.trim(); });
+    if (ns.length !== nomes.length) ns = nomes.map(function(s) { return window.trES ? window.trES(s) : s; });
+    return { nomes: ns, val: r[1], obs: r[2] };
+  });
+}
+function orcTexto(tr) {
+  var es = document.getElementById('orc-lang').value === 'es';
+  tr = tr || { nomes: ORC.map(function(it) { return it.nome || 'Item'; }), val: document.getElementById('orc-val').value.trim(), obs: document.getElementById('orc-obs').value.trim() };
+  var n = orcNums(), nome = document.getElementById('orc-nome').value.trim(), pg = document.getElementById('orc-pag').value;
+  var L = es ? { tit: '*Presupuesto TRAMA*', ola: '¡Hola', seg: 'Aquí está tu presupuesto:', de: 'de ', por: ' a ', sub: 'Subtotal', desc: 'Descuento especial', pix: 'Descuento Pix (10%)', tot: 'Total', eco: 'Ahorras ', pag: 'Pago', val: 'Válido ', fim: 'Entrega en São Félix do Xingu. ¿Te lo separo?', pgs: { pix: 'Pix', entrega: 'Al recibir/retirar', dinheiro: 'Efectivo' } }
+    : { tit: '*Orçamento TRAMA*', ola: 'Olá', seg: 'Segue seu orçamento:', de: 'de ', por: ' por ', sub: 'Subtotal', desc: 'Desconto especial', pix: 'Desconto Pix (10%)', tot: 'Total', eco: 'Você economiza ', pag: 'Pagamento', val: 'Válido ', fim: 'Entrega em São Félix do Xingu. Posso separar pra você?', pgs: { pix: 'Pix', entrega: 'Na entrega/retirada', dinheiro: 'Dinheiro' } };
+  var t = L.tit + '\n' + L.ola + (nome ? ', ' + nome : '') + '! ' + L.seg + '\n\n';
+  ORC.forEach(function(it, i) {
     if (!it.q) return; var ef = orcEf(it);
-    t += '• ' + it.q + 'x ' + (it.nome || 'Item') + (it.tam ? ' (' + it.tam + ')' : '') + ': ' + (ef < it.preco ? 'de ~' + brl(it.preco * it.q) + '~ por ' : '') + brl(ef * it.q) + '\n';
+    t += '• ' + it.q + 'x ' + (tr.nomes[i] || it.nome || 'Item') + (it.tam ? ' (' + it.tam + ')' : '') + ': ' + (ef < it.preco ? L.de + '~' + brl(it.preco * it.q) + '~' + L.por : '') + brl(ef * it.q) + '\n';
   });
   var descTot = n.itemDesc + n.desc;
-  t += '\nSubtotal: ' + brl(n.sub) + '\n';
-  if (descTot > 0.004) t += 'Desconto especial: - ' + brl(descTot) + '\n';
-  if (n.pix) t += 'Desconto Pix (10%): - ' + brl(n.pix) + '\n';
-  t += '*Total: ' + brl(n.total) + '*\n';
-  if (descTot + n.pix > 0.004) t += 'Você economiza ' + brl(Math.max(0, descTot) + n.pix) + '\n';
-  t += 'Pagamento: ' + pagN + '\n';
-  if (val) t += 'Válido ' + val + '\n';
-  return t + '\nEntrega em São Félix do Xingu. Posso separar pra você?';
+  t += '\n' + L.sub + ': ' + brl(n.sub) + '\n';
+  if (descTot > 0.004) t += L.desc + ': - ' + brl(descTot) + '\n';
+  if (n.pix) t += L.pix + ': - ' + brl(n.pix) + '\n';
+  t += '*' + L.tot + ': ' + brl(n.total) + '*\n';
+  if (descTot + n.pix > 0.004) t += L.eco + brl(Math.max(0, descTot) + n.pix) + '\n';
+  t += L.pag + ': ' + L.pgs[pg] + '\n';
+  if (tr.val) t += L.val + tr.val + '\n';
+  if (tr.obs) t += '\n' + tr.obs + '\n';
+  return t + '\n' + L.fim;
+}
+function orcMsgReset() { var m = document.getElementById('orc-msg'); if (m) { m.value = ''; m.style.display = 'none'; document.getElementById('orc-msg-lb').style.display = 'none'; } }
+function orcGerar() {
+  if (!ORC.length) { toast('Adicione produtos ao orçamento'); return Promise.resolve(''); }
+  var m = document.getElementById('orc-msg');
+  if (m.style.display !== 'none' && m.value.trim()) return Promise.resolve(m.value);
+  if (document.getElementById('orc-lang').value === 'es') toast('Traduzindo para espanhol...');
+  return orcTrad().then(function(tr) { var t = orcTexto(tr); m.value = t; m.style.display = 'block'; document.getElementById('orc-msg-lb').style.display = 'block'; m.rows = Math.min(18, t.split('\n').length + 1); return t; });
 }
 function orcWA() {
   if (!ORC.length) { toast('Adicione produtos ao orçamento'); return; }
   var w = document.getElementById('orc-wa').value.replace(/\D/g, ''); if (w && w.length <= 11) w = '55' + w;
-  window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(orcTexto()), '_blank');
+  var win = window.open('', '_blank');
+  orcGerar().then(function(t) { var u = 'https://wa.me/' + w + '?text=' + encodeURIComponent(t); if (win) win.location.href = u; else location.href = u; });
 }
 function orcCopy() {
   if (!ORC.length) { toast('Adicione produtos ao orçamento'); return; }
-  var t = orcTexto();
-  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { toast('Orçamento copiado!'); }, function() { prompt('Copie o texto:', t); });
+  orcGerar().then(function(t) {
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { toast('Orçamento copiado!'); }, function() { toast('Copie o texto da caixa abaixo'); });
+  });
 }
-function orcClear() { ORC = []; ['orc-nome', 'orc-wa', 'orc-val'].forEach(function(id) { document.getElementById(id).value = ''; }); document.getElementById('orc-dval').value = ''; orcRender(); }
+function orcClear() { ORC = []; ['orc-nome', 'orc-wa', 'orc-val', 'orc-obs'].forEach(function(id) { document.getElementById(id).value = ''; }); document.getElementById('orc-dval').value = ''; orcRender(); }
 function priceDel(id) { if (!confirm('Excluir este preço?')) return; dbDel('supplier_prices', id).then(function() { loadCompras(); }); }
 function simLoad() {
   var sid = document.getElementById('sim-sup').value, x = SUPS.filter(function(z) { return z.id === sid; })[0];
@@ -2233,6 +2269,7 @@ renderHome();
   function btnLabel() { document.querySelectorAll('.lang-btn').forEach(function(b) { b.textContent = LANG === 'es' ? 'PT' : 'ES'; b.title = LANG === 'es' ? 'Ver em português' : 'Ver en español'; }); }
   window.toggleLang = function() { LANG = LANG === 'es' ? 'pt' : 'es'; try { localStorage.setItem('trama.lang', LANG); } catch (e) {} document.documentElement.lang = LANG === 'es' ? 'es' : 'pt-BR'; run(); btnLabel(); };
   window.getLang = function() { return LANG; };
+  window.trES = trText;
   function addButtons() {
     var css = 'font-weight:800;font-size:.72rem;letter-spacing:.04em;min-width:34px';
     var th = document.querySelector('.icon-btn[onclick="toggleTheme()"]');
