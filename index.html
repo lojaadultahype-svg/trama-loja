@@ -627,6 +627,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
       <button class="admin-tab" onclick="showTab('pedidos',this)">Pedidos</button>
       <button class="admin-tab" onclick="showTab('compras',this)">Compras</button>
       <button class="admin-tab" onclick="showTab('orcamento',this);orcInit()">Orçamento</button>
+      <button class="admin-tab" onclick="showTab('caixa',this);loadCaixa()">Caixa</button>
       <button class="admin-tab" onclick="showTab('config',this)">Config</button>
     </div>
 
@@ -869,6 +870,31 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
           <button class="btn btn-ghost" onclick="orcClear()">Limpar</button>
         </div>
       </div>
+    </div>
+
+    <!-- CAIXA (entradas e saídas) -->
+    <div class="admin-section" id="admin-caixa">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+        <h2 class="font-display" style="font-size:1.5rem">Caixa</h2>
+        <input class="field" type="month" id="cx-mes" onchange="renderCaixa()" style="width:auto"/>
+      </div>
+      <div id="cx-resumo" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.5rem;margin-bottom:1rem"></div>
+      <div style="border:1px solid var(--border);border-radius:var(--rad);padding:1rem;margin-bottom:1rem;background:var(--card)">
+        <div style="font-weight:800;margin-bottom:.6rem">Novo lançamento</div>
+        <div style="display:flex;gap:.4rem;margin-bottom:.6rem">
+          <button type="button" class="btn btn-sm" id="cx-t-entrada" onclick="cxTipo('entrada')">+ Entrada</button>
+          <button type="button" class="btn btn-sm" id="cx-t-saida" onclick="cxTipo('saida')">- Saída</button>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.5rem">
+          <div><label style="font-size:.72rem;font-weight:700">Valor (R$)</label><input class="field" id="cx-valor" type="number" step="0.01" min="0" placeholder="0,00"/></div>
+          <div><label style="font-size:.72rem;font-weight:700">Categoria</label><select class="field" id="cx-cat"></select></div>
+          <div><label style="font-size:.72rem;font-weight:700">Forma</label><select class="field" id="cx-forma"><option>Pix</option><option>Dinheiro</option><option>Cartão</option><option>Transferência</option></select></div>
+          <div><label style="font-size:.72rem;font-weight:700">Data</label><input class="field" id="cx-data" type="date"/></div>
+        </div>
+        <div style="margin-top:.5rem"><label style="font-size:.72rem;font-weight:700">Descrição</label><input class="field" id="cx-desc" placeholder="ex.: 2 camisetas para o Carlos / Pedido JR (Cowest)"/></div>
+        <button class="btn btn-primary" style="margin-top:.7rem" onclick="cxAdd()">Lançar</button>
+      </div>
+      <div id="cx-lista"></div>
     </div>
 
     <div class="admin-section" id="admin-config">
@@ -1859,11 +1885,70 @@ function orderMsg(id) {
                : 'Oi' + (nome ? ', ' + nome : '') + '! Recebemos seu pagamento de ' + v + ' \u2705\nSeu pedido ' + quando + '. Obrigado por comprar na TRAMA!';
   var w = String(o.tel || '').replace(/\D/g, ''); if (w && w.length <= 11) w = '55' + w;
   window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(msg), '_blank');
+  cxVendaPedido(o);
   if (o.status === 'pendente') { o.status = 'confirmado'; dbUpd('orders', id, { status: 'confirmado' }).then(function() { loadAdminOrders(); }); }
 }
 function orderDel(id) {
   var o = ORDERS[id]; if (!confirm('Excluir o pedido' + (o && o.nome ? ' de ' + o.nome : '') + '? Não dá para desfazer.')) return;
   dbDel('orders', id).then(function() { toast('Pedido excluído'); loadAdminOrders(); });
+}
+var CAIXA = [], CX_TIPO = 'entrada';
+var CX_CATS = { entrada: ['Venda', 'Aporte (dinheiro meu)', 'Outros'], saida: ['Compra fornecedor', 'Frete', 'Embalagem', 'Divulgação', 'Taxas', 'Retirada (pra mim)', 'Outros'] };
+function cxHoje() { var d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); }
+function cxTipo(t) {
+  CX_TIPO = t;
+  var e = document.getElementById('cx-t-entrada'), s = document.getElementById('cx-t-saida');
+  e.className = 'btn btn-sm ' + (t === 'entrada' ? 'btn-primary' : 'btn-ghost'); s.className = 'btn btn-sm ' + (t === 'saida' ? 'btn-primary' : 'btn-ghost');
+  e.style.background = t === 'entrada' ? '#2e9e5b' : ''; s.style.background = t === 'saida' ? '#d94a5f' : '';
+  document.getElementById('cx-cat').innerHTML = CX_CATS[t].map(function(c) { return '<option>' + c + '</option>'; }).join('');
+}
+function loadCaixa() {
+  var m = document.getElementById('cx-mes'); if (m && !m.value) m.value = cxHoje().slice(0, 7);
+  var d = document.getElementById('cx-data'); if (d && !d.value) d.value = cxHoje();
+  if (document.getElementById('cx-cat') && !document.getElementById('cx-cat').options.length) cxTipo('entrada');
+  dbGet('cash', 'order=data.desc,created_at.desc').then(function(r) { CAIXA = r || []; renderCaixa(); });
+}
+function renderCaixa() {
+  var mes = document.getElementById('cx-mes').value || cxHoje().slice(0, 7);
+  var doMes = CAIXA.filter(function(x) { return String(x.data).slice(0, 7) === mes; });
+  function soma(arr, t) { return arr.filter(function(x) { return x.tipo === t; }).reduce(function(a, x) { return a + (+x.valor || 0); }, 0); }
+  var ent = soma(doMes, 'entrada'), sai = soma(doMes, 'saida'), tot = soma(CAIXA, 'entrada') - soma(CAIXA, 'saida');
+  var vendas = doMes.filter(function(x) { return x.tipo === 'entrada' && x.categoria === 'Venda'; }).reduce(function(a, x) { return a + (+x.valor || 0); }, 0);
+  var compras = doMes.filter(function(x) { return x.tipo === 'saida' && (x.categoria === 'Compra fornecedor' || x.categoria === 'Frete'); }).reduce(function(a, x) { return a + (+x.valor || 0); }, 0);
+  function box(t, v, cor, sub) { return '<div style="border:1px solid var(--border);border-radius:12px;padding:.7rem .8rem;background:var(--card)"><div style="font-size:.7rem;color:var(--muted);font-weight:700;text-transform:uppercase">' + t + '</div><div style="font-size:1.15rem;font-weight:800;color:' + cor + '">' + brl(v) + '</div>' + (sub ? '<div style="font-size:.68rem;color:var(--muted)">' + sub + '</div>' : '') + '</div>'; }
+  document.getElementById('cx-resumo').innerHTML =
+    box('Entradas no mês', ent, '#4cd964', 'Vendas: ' + brl(vendas)) +
+    box('Saídas no mês', sai, '#ff5470', 'Fornecedor + frete: ' + brl(compras)) +
+    box('Resultado do mês', ent - sai, ent - sai >= 0 ? '#4cd964' : '#ff5470') +
+    box('Saldo em caixa', tot, tot >= 0 ? 'var(--coral)' : '#ff5470', 'Tudo que entrou menos tudo que saiu');
+  var nomesMes = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  document.getElementById('cx-lista').innerHTML = doMes.length ? doMes.map(function(x) {
+    var e = x.tipo === 'entrada', dt = String(x.data).split('-');
+    return '<div style="display:flex;align-items:center;gap:.6rem;padding:.55rem .2rem;border-bottom:1px solid var(--border)">' +
+      '<div style="font-size:.72rem;color:var(--muted);width:42px;text-align:center;line-height:1.1"><b style="font-size:1rem;color:var(--fg)">' + dt[2] + '</b><br>' + nomesMes[(+dt[1] || 1) - 1] + '</div>' +
+      '<div style="flex:1;min-width:0"><div style="font-weight:700;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(x.descricao || x.categoria) + '</div><div style="font-size:.7rem;color:var(--muted)">' + esc(x.categoria || '') + (x.forma ? ' · ' + esc(x.forma) : '') + '</div></div>' +
+      '<div style="font-weight:800;color:' + (e ? '#4cd964' : '#ff5470') + ';white-space:nowrap">' + (e ? '+ ' : '- ') + brl(x.valor) + '</div>' +
+      '<button class="btn btn-sm btn-ghost" onclick="cxDel(\'' + x.id + '\')">x</button></div>';
+  }).join('') : '<p style="color:var(--muted);text-align:center;padding:1.5rem;font-size:.85rem">Nenhum lançamento neste mês.</p>';
+}
+function cxAdd() {
+  var v = parseFloat(String(document.getElementById('cx-valor').value).replace(',', '.'));
+  if (!(v > 0)) { toast('Informe o valor'); return; }
+  var d = { tipo: CX_TIPO, valor: Math.round(v * 100) / 100, categoria: document.getElementById('cx-cat').value, forma: document.getElementById('cx-forma').value, data: document.getElementById('cx-data').value || cxHoje(), descricao: document.getElementById('cx-desc').value.trim() || null };
+  dbIns('cash', d).then(function(r) {
+    if (!r) { toast('Erro ao salvar. Faça login de novo.'); return; }
+    toast(CX_TIPO === 'entrada' ? 'Entrada lançada!' : 'Saída lançada!');
+    document.getElementById('cx-valor').value = ''; document.getElementById('cx-desc').value = '';
+    document.getElementById('cx-mes').value = d.data.slice(0, 7); loadCaixa();
+  });
+}
+function cxDel(id) { if (!confirm('Excluir este lançamento?')) return; dbDel('cash', id).then(function() { loadCaixa(); }); }
+function cxVendaPedido(o) {
+  if (!o) return;
+  dbGet('cash', 'select=id&order_id=eq.' + encodeURIComponent(String(o.id))).then(function(r) {
+    if (r && r.length) return;
+    dbIns('cash', { tipo: 'entrada', categoria: 'Venda', valor: +o.total || 0, forma: o.pagamento || 'Pix', data: cxHoje(), descricao: 'Pedido de ' + (o.nome || 'cliente'), order_id: String(o.id) }).then(function(x) { if (x) toast('Venda lançada no Caixa'); });
+  });
 }
 function updOrder(id, status) { dbUpd('orders', id, { status: status }); }
 
