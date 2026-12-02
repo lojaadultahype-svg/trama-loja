@@ -869,6 +869,10 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
           <button class="btn btn-secondary" onclick="orcCopy()">Copiar texto</button>
           <button class="btn btn-ghost" onclick="orcClear()">Limpar</button>
         </div>
+        <div style="margin-top:.8rem;padding-top:.8rem;border-top:1px dashed var(--border)">
+          <button class="btn btn-primary" style="background:#2e9e5b;border-color:#2e9e5b;width:100%" onclick="orcRegistrar()">Registrar venda presencial</button>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:.35rem">Vendeu pessoalmente? Monte os itens acima e clique aqui: a venda entra em Pedidos (como entregue) e no Caixa.</div>
+        </div>
       </div>
     </div>
 
@@ -1947,7 +1951,7 @@ function cxVendaPedido(o) {
   if (!o) return;
   dbGet('cash', 'select=id&order_id=eq.' + encodeURIComponent(String(o.id))).then(function(r) {
     if (r && r.length) return;
-    dbIns('cash', { tipo: 'entrada', categoria: 'Venda', valor: +o.total || 0, forma: o.pagamento || 'Pix', data: cxHoje(), descricao: 'Pedido de ' + (o.nome || 'cliente'), order_id: String(o.id) }).then(function(x) { if (x) toast('Venda lançada no Caixa'); });
+    dbIns('cash', { tipo: 'entrada', categoria: 'Venda', valor: +o.total || 0, forma: ({ pix: 'Pix', entrega: 'Na entrega', dinheiro: 'Dinheiro' })[o.payment] || 'Pix', data: cxHoje(), descricao: 'Pedido de ' + (o.nome || 'cliente'), order_id: String(o.id) }).then(function(x) { if (x) toast('Venda lançada no Caixa'); });
   });
 }
 function updOrder(id, status) { dbUpd('orders', id, { status: status }); }
@@ -2173,6 +2177,24 @@ function orcCopy() {
   if (!ORC.length) { toast('Adicione produtos ao orçamento'); return; }
   orcGerar().then(function(t) {
     (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { toast('Orçamento copiado!'); }, function() { toast('Copie o texto da caixa abaixo'); });
+  });
+}
+function orcRegistrar() {
+  if (!ORC.length) { toast('Adicione os produtos vendidos'); return; }
+  var n = orcNums(), nome = document.getElementById('orc-nome').value.trim() || 'Cliente presencial';
+  var pg = document.getElementById('orc-pag').value, forma = { pix: 'Pix', entrega: 'Na entrega', dinheiro: 'Dinheiro' }[pg] || 'Pix';
+  if (!(n.total > 0)) { toast('Total da venda está zerado'); return; }
+  var resumo = ORC.filter(function(it) { return it.q; }).map(function(it) { return it.q + 'x ' + (it.nome || 'Item') + (it.tam ? ' ' + it.tam : ''); }).join(', ');
+  if (!confirm('Registrar venda presencial?\n\n' + nome + '\n' + resumo + '\nTotal: ' + brl(n.total) + ' (' + forma + ')\n\nEla entra em Pedidos (como entregue) e no Caixa.')) return;
+  var id = 'BAL-' + Date.now();
+  var items = ORC.filter(function(it) { return it.q; }).map(function(it) { return { name: it.nome || 'Item', size: it.tam || '', qty: it.q, price: orcEf(it), list_price: it.preco }; });
+  var tel = document.getElementById('orc-wa').value.trim();
+  db('orders', { method: 'POST', body: JSON.stringify({ id: id, nome: nome, email: null, tel: tel || '-', endereco: 'Venda presencial', items: items, total: Math.round(n.total * 100) / 100, payment: pg, status: 'entregue', created_at: new Date().toISOString() }) }).then(function(r) {
+    if (!r) { toast('Erro ao registrar. Faça login de novo.'); return; }
+    return dbIns('cash', { tipo: 'entrada', categoria: 'Venda', valor: Math.round(n.total * 100) / 100, forma: forma, data: cxHoje(), descricao: 'Presencial – ' + nome + ': ' + resumo, order_id: id }).then(function() {
+      toast('Venda registrada! ' + brl(n.total));
+      orcClear(); loadAdminOrders();
+    });
   });
 }
 function orcClear() { ORC = []; ['orc-nome', 'orc-wa', 'orc-val', 'orc-obs'].forEach(function(id) { document.getElementById(id).value = ''; }); document.getElementById('orc-dval').value = ''; orcRender(); }
