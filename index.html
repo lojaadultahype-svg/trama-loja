@@ -266,6 +266,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         <a data-cat="calcas" class="nav-link" href="#" onclick="nav('cat','calcas');return false">Calcas</a>
         <a data-cat="jaquetas" class="nav-link" href="#" onclick="nav('cat','jaquetas');return false">Jaquetas</a>
         <a data-cat="acessorios" class="nav-link" href="#" onclick="nav('cat','acessorios');return false">Acessorios</a>
+        <a data-cat="combos" class="nav-link" href="#" onclick="nav('cat','combos');return false">Combos</a>
         <a class="nav-link" href="#" onclick="nav('provador');return false">Provador Virtual</a>
       </nav>
       <div class="header-actions">
@@ -297,6 +298,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
   <a data-cat="calcas" class="mobile-nav-link" href="#" onclick="nav('cat','calcas');closeMobileMenu();return false">Calcas</a>
   <a data-cat="jaquetas" class="mobile-nav-link" href="#" onclick="nav('cat','jaquetas');closeMobileMenu();return false">Jaquetas</a>
   <a data-cat="acessorios" class="mobile-nav-link" href="#" onclick="nav('cat','acessorios');closeMobileMenu();return false">Acessorios</a>
+      <a data-cat="combos" class="mobile-nav-link" href="#" onclick="nav('cat','combos');closeMobileMenu();return false">Combos</a>
   <a class="mobile-nav-link" href="#" onclick="nav('provador');closeMobileMenu();return false">Provador Virtual</a>
   <div style="margin-top:auto;padding-top:2rem;display:flex;flex-direction:column;gap:.5rem">
     <button class="btn btn-secondary" onclick="toggleTheme();closeMobileMenu()">Alternar tema</button>
@@ -344,6 +346,11 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
       <h2 class="font-display display-md" style="margin-bottom:1rem">Todos os jeans</h2>
       <div class="chips" id="home-jeans-chips" style="margin-bottom:1rem"></div>
       <div class="grid4" id="home-jeans"></div>
+    </div>
+    <div id="home-combos-wrap" style="display:none;margin-top:3rem">
+      <div class="eyebrow" style="margin-bottom:.5rem">Leve mais, pague menos</div>
+      <h2 class="font-display display-md" style="margin-bottom:1.5rem">Combos</h2>
+      <div class="grid4" id="home-combos"></div>
     </div>
     <div class="eyebrow" style="margin-top:3rem;margin-bottom:.5rem">Novidades</div>
     <h2 class="font-display display-md" style="margin-bottom:1.5rem">Chegou agora</h2>
@@ -665,6 +672,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
               <option value="calcas">Calcas</option>
               <option value="jaquetas">Jaquetas</option>
               <option value="acessorios">Acessorios</option>
+                  <option value="combos">Combos</option>
             </select>
           </div>
           <div class="form-row col2">
@@ -1120,8 +1128,11 @@ function jeansFiltro(m, btn) {
 function renderHome() {
   updateCats();
   document.getElementById('home-bestsellers').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-  dbGet('products', 'order=created_at.desc&limit=20').then(function(r) {
+  dbGet('products', 'order=created_at.desc&limit=60').then(function(r) {
     PRODS = (r && r.length > 0) ? r : DEF;
+    var combos = PRODS.filter(function(p) { return p.category === 'combos'; });
+    document.getElementById('home-combos-wrap').style.display = combos.length ? '' : 'none';
+    document.getElementById('home-combos').innerHTML = combos.map(cardHTML).join('');
     var best = PRODS.filter(function(p) { return (p.tags || []).indexOf('mais-vendido') > -1; }).slice(0, 4);
     var news = PRODS.filter(function(p) { return (p.tags || []).indexOf('novo') > -1; }).slice(0, 4);
     var shown = best.length ? best : PRODS.slice(0, 4);
@@ -1132,7 +1143,7 @@ function renderHome() {
     var tops = PRODS === DEF ? [] : PRODS.filter(function(p) { return (p.media || []).length; }).slice(0, 6);
     heroCarousel(tops);
     // Secao "Todos os jeans": todas as pecas de tecido jeans, com filtro por modelagem
-    JEANS = PRODS === DEF ? [] : PRODS.filter(function(p) { return (p.tecido || '').toLowerCase() === 'jeans' || /jeans/i.test(p.name); });
+    JEANS = PRODS === DEF ? [] : PRODS.filter(function(p) { return p.category !== 'combos' && ((p.tecido || '').toLowerCase() === 'jeans' || /jeans/i.test(p.name)); });
     document.getElementById('home-jeans-wrap').style.display = JEANS.length ? '' : 'none';
     var mods = []; JEANS.forEach(function(p) { var m = p.modelagem || (p.category === 'bermudas' ? 'Bermuda' : ''); if (m && mods.indexOf(m) < 0) mods.push(m); });
     document.getElementById('home-jeans-chips').innerHTML = mods.length > 1 ? ['Todos'].concat(mods).map(function(m, i) { return '<button class="tag' + (i === 0 ? ' active' : '') + '" onclick="jeansFiltro(' + (i === 0 ? 'null' : '\'' + m + '\'') + ',this)">' + m + '</button>'; }).join('') : '';
@@ -1141,7 +1152,7 @@ function renderHome() {
   });
 }
 
-var CATS = { camisetas: 'Camisetas', bermudas: 'Shorts e bermudas', moletons: 'Moletons', calcas: 'Calcas', jaquetas: 'Jaquetas', acessorios: 'Acessorios' };
+var CATS = { camisetas: 'Camisetas', bermudas: 'Shorts e bermudas', moletons: 'Moletons', calcas: 'Calcas', jaquetas: 'Jaquetas', acessorios: 'Acessorios', combos: 'Combos' };
 
 var CAT_LIST = [];
 function catFiltro(tec, btn) {
@@ -2392,7 +2403,7 @@ renderHome();
     'Mais vendido': 'Más vendido', 'Promocao': 'Oferta', 'Promoção': 'Oferta',
     'Entrega na cidade': 'Entrega en la ciudad', 'Prove em casa': 'Prueba en casa', '10% off no Pix': '10% off con Pix', 'Resposta rápida': 'Respuesta rápida',
     'Destaques': 'Destacados', 'Escolha a sua': 'Elige la tuya', 'Linha jeans': 'Línea jeans', 'Todos os jeans': 'Todos los jeans',
-    'Novidades': 'Novedades', 'Chegou agora': 'Recién llegado',
+    'Novidades': 'Novedades', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
     'Toque para ampliar': 'Toca para ampliar', 'Cor:': 'Color:', 'Tamanho - toque para selecionar:': 'Talla - toca para elegir:', 'Qtd': 'Cant.',
     'Adicionar a sacola': 'Agregar a la bolsa', 'Adicionar à sacola': 'Agregar a la bolsa', 'Confirmar pedido agora': 'Confirmar pedido ahora', 'Quero provar em casa': 'Quiero probar en casa',
     'Levamos as peças até você em São Félix do Xingu. Você prova e paga só o que ficar.': 'Llevamos las prendas hasta ti en São Félix do Xingu. Te las pruebas y pagas solo lo que te quedes.',
