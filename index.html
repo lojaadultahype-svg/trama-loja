@@ -442,6 +442,10 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
               <label style="font-size:.72rem">Cintura (cm)</label>
               <input class="field" type="number" id="il-cintura" placeholder="Ex.: 70" style="padding:.5rem .75rem;font-size:.82rem"/>
             </div>
+            <div style="display:none">
+              <label style="font-size:.72rem">Quadril (cm)</label>
+              <input class="field" type="number" id="il-quadril" placeholder="Ex.: 95" style="padding:.5rem .75rem;font-size:.82rem"/>
+            </div>
           </div>
           <div style="margin-bottom:.65rem">
             <label style="font-size:.72rem">Genero</label>
@@ -1178,7 +1182,7 @@ function renderProd(id) {
 }
 
 function renderProdData(p) {
-  curProd = p; prodQty = 1; prodSize = null; prodColor = p.colors && p.colors[0] ? p.colors[0] : null;
+  provCampos('il', p); curProd = p; prodQty = 1; prodSize = null; prodColor = p.colors && p.colors[0] ? p.colors[0] : null;
   document.getElementById('prod-bc').innerHTML = '<a href="#" onclick="nav(\'home\');return false">Inicio</a> / <a href="#" onclick="nav(\'cat\',\'' + p.category + '\');return false">' + (CATS[p.category] || p.category) + '</a> / <span>' + p.name + '</span>';
   document.getElementById('prod-name').textContent = p.name;
   document.getElementById('prod-spec').textContent = [p.tecido ? 'Tecido: ' + p.tecido : '', p.modelagem ? 'Modelagem: ' + p.modelagem : ''].filter(Boolean).join('  ·  ');
@@ -1381,11 +1385,18 @@ function medErro(d) {
   }
   return '';
 }
+function ehCalca(p) { var s = (p && p.sizes) || []; return !!p && (p.category === 'calcas' || p.category === 'shorts' || (s.length > 0 && s.every(function(z) { return !isNaN(+z); }))); }
+function provCampos(pre, p) {
+  var c = ehCalca(p), b = document.getElementById(pre + '-busto'), q = document.getElementById(pre + '-quadril');
+  if (b) { b.parentElement.style.display = c ? 'none' : ''; if (c) b.value = ''; }
+  if (q) q.parentElement.style.display = (c || pre === 'pv') ? '' : 'none';
+}
 function recSize(prod, d) {
   var sizes = prod.sizes || [];
   if (!sizes.length) return { size: 'M', why: 'Este produto não tem tamanhos cadastrados.' };
   if (sizes.length === 1) return { size: sizes[0], why: 'Este produto tem tamanho único.' };
   var a = +d.a, p = +d.p, b = +d.b || 0, c = +d.c || 0, q = +d.q || 0, g = d.g;
+  if (ehCalca(prod)) b = 0;
   var sc = prod.size_chart || {}, padrao = false;
   // Sem tabela no produto: usa a tabela padrão brasileira de medidas do corpo
   if (!sizes.some(function(z) { return sc[z] && (sc[z].b || sc[z].c || sc[z].q); })) { sc = sizes.every(function(z) { return TAB_CALCA[z]; }) ? TAB_CALCA : TAB_PADRAO[g === 'feminino' ? 'f' : 'm']; padrao = true; }
@@ -1427,7 +1438,7 @@ function recSize(prod, d) {
 }
 function calcInline() {
   if (!curProd) return;
-  var d = { a: document.getElementById('il-altura').value, p: document.getElementById('il-peso').value, b: document.getElementById('il-busto').value, c: document.getElementById('il-cintura').value, g: document.getElementById('il-genero').value };
+  var d = { a: document.getElementById('il-altura').value, p: document.getElementById('il-peso').value, b: document.getElementById('il-busto').value, c: document.getElementById('il-cintura').value, q: (document.getElementById('il-quadril') || {}).value, g: document.getElementById('il-genero').value };
   if (!d.a || !d.p) { toast('Informe altura e peso!'); return; }
   var er = medErro(d); if (er) { document.getElementById('il-result').innerHTML = '<div style="border:1px solid var(--coral);border-radius:.75rem;padding:.75rem;font-size:.83rem;color:var(--coral);font-weight:600">' + er + '</div>'; return; }
   var r = recSize(curProd, d);
@@ -1605,7 +1616,7 @@ function selPvProd(id, el) {
   pvProd = null;
   for (var j = 0; j < PRODS.length; j++) { if (PRODS[j].id === id) { pvProd = PRODS[j]; break; } }
   if (!pvProd) { for (var k = 0; k < DEF.length; k++) { if (DEF[k].id === id) { pvProd = DEF[k]; break; } } }
-  toast('Selecionado: ' + (pvProd ? pvProd.name : ''));
+  toast('Selecionado: ' + (pvProd ? pvProd.name : '')); provCampos('pv', pvProd);
 }
 function calcProv() {
   if (!pvProd) { toast('Selecione um produto primeiro!'); return; }
