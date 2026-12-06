@@ -2100,6 +2100,7 @@ function orcAdd() {
   document.getElementById('orc-prod').value = ''; orcRender();
 }
 function orcSet(i, k, v) { if (!ORC[i]) return; ORC[i][k] = (k === 'nome' || k === 'tam') ? v : (parseFloat(String(v).replace(',', '.')) || 0); orcCalc(); }
+function orcUsarSug(i, v) { if (!ORC[i]) return; ORC[i].fech = v; orcRender(); }
 function orcDel(i) { ORC.splice(i, 1); orcRender(); }
 function orcRender() {
   var box = document.getElementById('orc-itens'); if (!box) return;
@@ -2115,7 +2116,7 @@ function orcRender() {
       '<div>' + lb + 'Preço loja</label><input ' + inp + ' type="number" step="0.01" value="' + it.preco + '" oninput="orcSet(' + i + ',\'preco\',this.value)"/></div>' +
       '<div>' + lb.replace('">', ';color:var(--coral);font-weight:700">') + 'Fechei por (un.)</label><input ' + inp + ' type="number" step="0.01" value="' + (it.fech || '') + '" placeholder="-" oninput="orcSet(' + i + ',\'fech\',this.value)"/><div id="orc-pct-' + i + '" style="font-size:.68rem;font-weight:700;margin-top:.15rem"></div></div>' +
       '<div>' + lb.replace('">', ';color:var(--muted)">') + 'Seu custo un.</label><input ' + inp + ' type="number" step="0.01" value="' + (it.custo || '') + '" placeholder="?" oninput="orcSet(' + i + ',\'custo\',this.value)"/></div>' +
-      '</div></div>';
+      '</div><div id="orc-sug-' + i + '" style="font-size:.72rem;color:var(--muted);margin-top:.35rem;line-height:1.4"></div></div>';
   }).join('') : '<p style="font-size:.85rem;color:var(--muted)">Adicione os produtos do orçamento.</p>';
   orcCalc();
 }
@@ -2134,6 +2135,8 @@ function orcCalc() {
   orcMsgReset();
   if (!ORC.length) { out.innerHTML = ''; return; }
   var n = orcNums(), lucro = n.total - n.custo, pct = n.total > 0 ? lucro / n.total * 100 : 0;
+  var frU = parseFloat(document.getElementById('orc-frete').value) || 0;
+  ORC.forEach(function(it, i) { var sg = document.getElementById('orc-sug-' + i); if (!sg) return; if (!(it.custo > 0)) { sg.innerHTML = 'Informe o seu custo para ver o valor sugerido e o mínimo.'; return; } var cr = it.custo + frU, sug = Math.max(9.9, Math.ceil(cr * 1.6 / 10) * 10 - 0.1), mn = Math.ceil(cr / 0.8 * 10) / 10, ef = orcEf(it), lu = ef - cr, abaixo = it.fech > 0 && it.fech < mn; sg.innerHTML = 'Sugerido: <b style="color:var(--fg)">' + brl(sug) + '</b> · Mínimo (20% de lucro): <b style="color:var(--fg)">' + brl(mn) + '</b> · Lucro nesta peça: <b style="color:' + (lu < 0 ? '#ff5470' : (abaixo ? '#f5a623' : '#4cd964')) + '">' + brl(lu) + '</b>' + (abaixo ? ' <b style="color:#f5a623">(abaixo do mínimo)</b>' : '') + (it.fech > 0 ? '' : ' <a href="#" style="color:var(--coral)" onclick="event.preventDefault();orcUsarSug(' + i + ',' + sug + ')">usar sugerido</a>'); });
   ORC.forEach(function(it, i) { var el = document.getElementById('orc-pct-' + i); if (!el) return; if (it.fech > 0 && it.preco > 0 && Math.abs(it.fech - it.preco) > 0.004) { var d = (1 - it.fech / it.preco) * 100; el.textContent = d > 0 ? '-' + d.toFixed(1).replace('.', ',') + '% de desconto' : '+' + (-d).toFixed(1).replace('.', ',') + '% acima'; el.style.color = d > 0 ? '#4cd964' : '#f5a623'; } else el.textContent = ''; });
   var dTot = n.sub > 0 ? (n.sub - n.total) / n.sub * 100 : 0;
   var cor = n.semCusto ? 'var(--muted)' : (lucro < 0 ? '#ff5470' : (pct < 15 ? '#f5a623' : '#4cd964'));
