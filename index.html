@@ -1874,8 +1874,9 @@ function loadAdminOrders() {
         '<div style="display:flex;gap:.35rem;flex-wrap:wrap;margin-top:.6rem;align-items:center"><select class="field" id="ol-' + o.id + '" style="width:auto;padding:.35rem .5rem;font-size:.72rem"><option value="pt">PT</option><option value="es">ES</option></select>' +
         '<input class="field" type="date" id="od-' + o.id + '" title="Data de entrega (opcional)" style="width:auto;padding:.3rem .5rem;font-size:.72rem"/>' +
         '<button class="btn btn-sm btn-primary" onclick="orderMsg(\'' + o.id + '\')">Pagamento recebido</button>' +
+        '<button class="btn btn-sm btn-secondary" onclick="orderChegou(\'' + o.id + '\')">Chegou!</button>' +
         '<button class="btn btn-sm btn-ghost" style="color:#ff5470" onclick="orderDel(\'' + o.id + '\')">Excluir</button></div>' +
-        '<div style="font-size:.68rem;color:var(--muted);margin-top:.3rem">Data em branco = será entregue em breve</div></div>';
+        '<div style="font-size:.68rem;color:var(--muted);margin-top:.3rem">Data em branco = será entregue em breve · Chegou! = avisa que a encomenda chegou</div></div>';
     }).join('');
   });
 }
@@ -1892,6 +1893,15 @@ function orderMsg(id) {
   window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(msg), '_blank');
   cxVendaPedido(o);
   if (o.status === 'pendente') { o.status = 'confirmado'; dbUpd('orders', id, { status: 'confirmado' }).then(function() { loadAdminOrders(); }); }
+}
+function orderChegou(id) {
+  var o = ORDERS[id]; if (!o) return;
+  var es = (document.getElementById('ol-' + id) || {}).value === 'es';
+  var nome = String(o.nome || '').trim().split(/\s+/)[0] || '';
+  var msg = es ? '¡Hola' + (nome ? ', ' + nome : '') + '! \ud83c\udf89 ¡Tu pedido llegó!\nYa está separado para ti. ¿Prefieres que te lo entreguemos o pasas a retirarlo? Dime el mejor día y horario.\n\nTRAMA'
+               : 'Oi' + (nome ? ', ' + nome : '') + '! \ud83c\udf89 Sua encomenda chegou!\nJá está separada pra você. Prefere que a gente entregue ou vem retirar? Me fala o melhor dia e horário.\n\nTRAMA';
+  var w = String(o.tel || '').replace(/\D/g, ''); if (w && w.length <= 11) w = '55' + w;
+  window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(msg), '_blank');
 }
 function orderDel(id) {
   var o = ORDERS[id]; if (!confirm('Excluir o pedido' + (o && o.nome ? ' de ' + o.nome : '') + '? Não dá para desfazer.')) return;
