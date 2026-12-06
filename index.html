@@ -1887,8 +1887,8 @@ function orderMsg(id) {
   var d = (document.getElementById('od-' + id) || {}).value, df = d ? d.split('-').reverse().slice(0, 2).join('/') : '';
   var nome = String(o.nome || '').trim().split(/\s+/)[0] || '', v = brl(o.total || 0);
   var quando = es ? (df ? 'será entregado el ' + df : 'será entregado pronto') : (df ? 'será entregue no dia ' + df : 'será entregue em breve');
-  var msg = es ? '¡Hola' + (nome ? ', ' + nome : '') + '! Recibimos tu pago de ' + v + ' \u2705\nTu pedido ' + quando + '. ¡Gracias por comprar en TRAMA!'
-               : 'Oi' + (nome ? ', ' + nome : '') + '! Recebemos seu pagamento de ' + v + ' \u2705\nSeu pedido ' + quando + '. Obrigado por comprar na TRAMA!';
+  var msg = es ? '¡Hola' + (nome ? ', ' + nome : '') + '! Recibimos tu pago de ' + v + '\nTu pedido ' + quando + '. ¡Gracias por comprar en TRAMA!'
+               : 'Oi' + (nome ? ', ' + nome : '') + '! Recebemos seu pagamento de ' + v + '\nSeu pedido ' + quando + '. Obrigado por comprar na TRAMA!';
   var w = String(o.tel || '').replace(/\D/g, ''); if (w && w.length <= 11) w = '55' + w;
   window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(msg), '_blank');
   cxVendaPedido(o);
@@ -1898,8 +1898,8 @@ function orderChegou(id) {
   var o = ORDERS[id]; if (!o) return;
   var es = (document.getElementById('ol-' + id) || {}).value === 'es';
   var nome = String(o.nome || '').trim().split(/\s+/)[0] || '';
-  var msg = es ? '¡Hola' + (nome ? ', ' + nome : '') + '! \ud83c\udf89 ¡Tu pedido llegó!\nYa está separado para ti. ¿Prefieres que te lo entreguemos o pasas a retirarlo? Dime el mejor día y horario.\n\nTRAMA'
-               : 'Oi' + (nome ? ', ' + nome : '') + '! \ud83c\udf89 Sua encomenda chegou!\nJá está separada pra você. Prefere que a gente entregue ou vem retirar? Me fala o melhor dia e horário.\n\nTRAMA';
+  var msg = es ? '¡Hola' + (nome ? ', ' + nome : '') + '! ¡Tu pedido llegó!\nYa está separado para ti. ¿Prefieres que te lo entreguemos o pasas a retirarlo? Dime el mejor día y horario.\n\nTRAMA'
+               : 'Oi' + (nome ? ', ' + nome : '') + '! Sua encomenda chegou!\nJá está separada pra você. Prefere que a gente entregue ou vem retirar? Me fala o melhor dia e horário.\n\nTRAMA';
   var w = String(o.tel || '').replace(/\D/g, ''); if (w && w.length <= 11) w = '55' + w;
   window.open('https://wa.me/' + w + '?text=' + encodeURIComponent(msg), '_blank');
 }
@@ -2203,8 +2203,8 @@ function orcRegistrar() {
   var es = document.getElementById('orc-lang').value === 'es', pn = nome === 'Cliente presencial' ? '' : nome.split(/\s+/)[0];
   var lista = ORC.filter(function(it) { return it.q; }).map(function(it, i) { return '• ' + it.q + 'x ' + ((es && window.trES) ? window.trES(it.nome || 'Item') : (it.nome || 'Item')) + (it.tam ? ' (' + it.tam + ')' : ''); }).join('\n');
   var fEs = { pix: 'Pix', entrega: 'al recibir', dinheiro: 'efectivo' }[pg] || 'Pix';
-  var conf = es ? '¡Hola' + (pn ? ', ' + pn : '') + '! Compra confirmada \u2705\nRecibimos tu pago de ' + brl(n.total) + ' (' + fEs + ').\n\n' + lista + '\n\n¡Gracias por comprar en TRAMA! Cualquier cosa, solo escríbeme.'
-               : 'Oi' + (pn ? ', ' + pn : '') + '! Compra confirmada \u2705\nRecebemos seu pagamento de ' + brl(n.total) + ' (' + forma + ').\n\n' + lista + '\n\nObrigado por comprar na TRAMA! Qualquer coisa é só me chamar.';
+  var conf = es ? '¡Hola' + (pn ? ', ' + pn : '') + '! Compra confirmada\nRecibimos tu pago de ' + brl(n.total) + ' (' + fEs + ').\n\n' + lista + '\n\n¡Gracias por comprar en TRAMA! Cualquier cosa, solo escríbeme.'
+               : 'Oi' + (pn ? ', ' + pn : '') + '! Compra confirmada\nRecebemos seu pagamento de ' + brl(n.total) + ' (' + forma + ').\n\n' + lista + '\n\nObrigado por comprar na TRAMA! Qualquer coisa é só me chamar.';
   var win = (wn && document.getElementById('orc-envconf') && document.getElementById('orc-envconf').checked) ? window.open('', '_blank') : null;
   db('orders', { method: 'POST', body: JSON.stringify({ id: id, nome: nome, email: null, tel: tel || '-', endereco: 'Venda presencial', items: items, total: Math.round(n.total * 100) / 100, payment: pg, status: 'entregue', created_at: new Date().toISOString() }) }).then(function(r) {
     if (!r) { if (win) win.close(); toast('Erro ao registrar. Faça login de novo.'); return; }
@@ -2385,6 +2385,7 @@ renderHome();
     [/Pela sua cintura de /g, 'Por tu cintura de '], [/Pela estimativa da sua cintura a partir do peso/g, 'Por la estimación de tu cintura según el peso'],
     [/, a numeração indicada é /g, ', la talla indicada es '], [/Não foi possível comparar com a numeração deste produto\./g, 'No fue posible comparar con las tallas de este producto.'],
     [/Estimativa pelo seu peso \(/g, 'Estimación por tu peso ('], [/ cm\)\. Para mais precisão, informe busto e cintura ou peça ajuda no WhatsApp\./g, ' cm). Para más precisión, ingresa pecho y cintura o pide ayuda por WhatsApp.'],
+    [/\bPreta\b|\bPreto\b/g, 'Negro'], [/Azul Escura|Azul Escuro/g, 'Azul Oscuro'], [/Azul Clara/g, 'Azul Claro'], [/Azul Média|Azul Médio/g, 'Azul Medio'], [/Azul Estonada|Azul Estonado/g, 'Azul Desgastado'], [/\bCinza\b/g, 'Gris'], [/\bBranca\b|\bBranco\b/g, 'Blanco'], [/\bVermelha\b|\bVermelho\b/g, 'Rojo'], [/\bMarrom\b/g, 'Marrón'], [/\bBege\b/g, 'Beige'], [/\bAmarela\b|\bAmarelo\b/g, 'Amarillo'], [/\bRosa\b/g, 'Rosa'], [/\bVinho\b/g, 'Vino'], [/\bbásica\b/g, 'básica'],
     [/Seu tamanho/g, 'Tu talla'], [/Tamanho recomendado/g, 'Talla recomendada'], [/Tamanho/g, 'Talla']
   ];
   var ORIG = new WeakMap(), LANG = 'pt', busy = false;
