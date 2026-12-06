@@ -2096,7 +2096,7 @@ function orcRender() {
       '<div>' + lb + 'Tam.</label>' + tam + '</div>' +
       '<div>' + lb + 'Qtd</label><input ' + inp + ' type="number" min="1" value="' + it.q + '" oninput="orcSet(' + i + ',\'q\',this.value)"/></div>' +
       '<div>' + lb + 'Preço loja</label><input ' + inp + ' type="number" step="0.01" value="' + it.preco + '" oninput="orcSet(' + i + ',\'preco\',this.value)"/></div>' +
-      '<div>' + lb.replace('">', ';color:var(--coral);font-weight:700">') + 'Fechei por (un.)</label><input ' + inp + ' type="number" step="0.01" value="' + (it.fech || '') + '" placeholder="-" oninput="orcSet(' + i + ',\'fech\',this.value)"/></div>' +
+      '<div>' + lb.replace('">', ';color:var(--coral);font-weight:700">') + 'Fechei por (un.)</label><input ' + inp + ' type="number" step="0.01" value="' + (it.fech || '') + '" placeholder="-" oninput="orcSet(' + i + ',\'fech\',this.value)"/><div id="orc-pct-' + i + '" style="font-size:.68rem;font-weight:700;margin-top:.15rem"></div></div>' +
       '<div>' + lb.replace('">', ';color:var(--muted)">') + 'Seu custo un.</label><input ' + inp + ' type="number" step="0.01" value="' + (it.custo || '') + '" placeholder="?" oninput="orcSet(' + i + ',\'custo\',this.value)"/></div>' +
       '</div></div>';
   }).join('') : '<p style="font-size:.85rem;color:var(--muted)">Adicione os produtos do orçamento.</p>';
@@ -2117,6 +2117,8 @@ function orcCalc() {
   orcMsgReset();
   if (!ORC.length) { out.innerHTML = ''; return; }
   var n = orcNums(), lucro = n.total - n.custo, pct = n.total > 0 ? lucro / n.total * 100 : 0;
+  ORC.forEach(function(it, i) { var el = document.getElementById('orc-pct-' + i); if (!el) return; if (it.fech > 0 && it.preco > 0 && Math.abs(it.fech - it.preco) > 0.004) { var d = (1 - it.fech / it.preco) * 100; el.textContent = d > 0 ? '-' + d.toFixed(1).replace('.', ',') + '% de desconto' : '+' + (-d).toFixed(1).replace('.', ',') + '% acima'; el.style.color = d > 0 ? '#4cd964' : '#f5a623'; } else el.textContent = ''; });
+  var dTot = n.sub > 0 ? (n.sub - n.total) / n.sub * 100 : 0;
   var cor = n.semCusto ? 'var(--muted)' : (lucro < 0 ? '#ff5470' : (pct < 15 ? '#f5a623' : '#4cd964'));
   var aviso = n.semCusto ? 'Informe o seu custo de ' + n.semCusto + ' item(ns) para ver o lucro.' : (lucro < 0 ? 'Prejuízo! Diminua o desconto.' : (pct < 15 ? 'Lucro baixo. Cuidado com o desconto.' : 'Lucro saudável.'));
   function ln(a, b, st) { return '<div style="display:flex;justify-content:space-between;padding:.2rem 0;' + (st || '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; }
@@ -2126,7 +2128,7 @@ function orcCalc() {
     (Math.abs(n.itemDesc) > 0.004 ? ln('Desconto nos itens (fechei por)', sg(n.itemDesc)) : '') +
     (Math.abs(n.desc) > 0.004 ? ln(n.tipo === 't' ? 'Ajuste (valor fechado no total)' : 'Desconto' + (n.tipo === 'p' ? ' (' + n.dv + '%)' : ''), sg(n.desc)) : '') +
     (n.pix ? ln('Desconto Pix (10%)', '- ' + brl(n.pix)) : '') +
-    ln('<b>Total para o cliente</b>', '<b>' + brl(n.total) + '</b>', 'font-size:1.05rem') + '</div>' +
+    ln('<b>Total para o cliente</b>', '<b>' + brl(n.total) + '</b>', 'font-size:1.05rem') + (dTot > 0.05 ? ln('Desconto total dado', '<b style="color:#4cd964">' + dTot.toFixed(1).replace('.', ',') + '%</b> (' + brl(n.sub - n.total) + ')') : '') + '</div>' +
     '<div style="margin-top:.6rem;padding:.6rem .75rem;border-radius:10px;border:1px solid ' + cor + ';font-size:.82rem">' +
     '<div style="font-size:.7rem;color:var(--muted);margin-bottom:.2rem">SÓ PARA VOCÊ (não vai na mensagem)</div>' +
     ln('Seu custo (peças + frete)', brl(n.custo)) + ln('<b>Seu lucro</b>', '<b style="color:' + cor + '">' + brl(lucro) + (n.semCusto ? '' : ' (' + pct.toFixed(0) + '%)') + '</b>') +
@@ -2164,7 +2166,7 @@ function orcTexto(tr) {
   if (descTot > 0.004) t += L.desc + ': - ' + brl(descTot) + '\n';
   if (n.pix) t += L.pix + ': - ' + brl(n.pix) + '\n';
   t += '*' + L.tot + ': ' + brl(n.total) + '*\n';
-  if (descTot + n.pix > 0.004) t += L.eco + brl(Math.max(0, descTot) + n.pix) + '\n';
+  if (descTot + n.pix > 0.004) t += L.eco + brl(Math.max(0, descTot) + n.pix) + (n.sub > 0 ? ' (' + Math.round((Math.max(0, descTot) + n.pix) / n.sub * 100) + '%)' : '') + '\n';
   t += L.pag + ': ' + L.pgs[pg] + '\n';
   if (tr.val) t += L.val + tr.val + '\n';
   if (tr.obs) t += '\n' + tr.obs + '\n';
