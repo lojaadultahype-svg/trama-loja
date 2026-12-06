@@ -2274,6 +2274,43 @@ function simSave() {
   if (!simLast) return; var sid = document.getElementById('sim-sup').value, x = SUPS.filter(function(z) { return z.id === sid; })[0] || {};
   dbIns('purchases', { supplier_id: sid || null, supplier_name: x.name || '', items: simLast.items, freight: simLast.freight, total: simLast.total, status: 'cotado' }).then(function(r) { if (!r) { toast('Erro ao salvar. Faça login de novo.'); return; } toast('Pedido salvo no histórico!'); loadPurchases(); });
 }
+var PURS = {};
+function purVer(id) {
+  var box = document.getElementById('pd-' + id), p = PURS[id]; if (!box || !p) return;
+  if (box.innerHTML) { box.innerHTML = ''; return; }
+  var its = p.items || [], pcs = its.reduce(function(a, i) { return a + (+i.qty || 0); }, 0), fp = pcs ? (+p.freight || 0) / pcs : 0, sub = 0, rec = 0;
+  var rows = its.map(function(i) {
+    var st = (+i.unit || 0) * (+i.qty || 0), cr = (+i.unit || 0) + fp; sub += st; rec += (+i.sell || 0) * (+i.qty || 0);
+    return '<tr><td style="text-align:left">' + esc(i.product) + '</td><td>' + i.qty + '</td><td>' + brl(i.unit || 0) + '</td><td><b>' + brl(st) + '</b></td><td>' + brl(cr) + '</td><td>' + (i.sell ? brl(i.sell) : '-') + '</td></tr>';
+  }).join('');
+  function ln(a, b, st) { return '<div style="display:flex;justify-content:space-between;padding:.15rem 0;' + (st || '') + '"><span>' + a + '</span><span>' + b + '</span></div>'; }
+  box.innerHTML = '<div style="margin-top:.7rem;border-top:1px solid var(--border);padding-top:.7rem">' +
+    '<div style="overflow-x:auto"><table class="medidas-table"><thead><tr><th>Produto</th><th>Qtd</th><th>Preço un.</th><th>Subtotal</th><th>Custo real un.</th><th>Vender por</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div style="max-width:320px;margin-left:auto;font-size:.85rem;margin-top:.6rem">' +
+    ln('Peças (' + pcs + ')', brl(sub)) + ln('Frete (' + brl(fp) + ' por peça)', brl(p.freight || 0)) + ln('<b>Total do pedido</b>', '<b>' + brl(p.total || sub + (+p.freight || 0)) + '</b>', 'font-size:1rem;border-top:1px solid var(--border);margin-top:.2rem;padding-top:.3rem') +
+    (rec ? ln('Vendendo tudo pelo preço cheio', brl(rec)) + ln('Lucro previsto (preço cheio)', '<b style="color:#4cd964">' + brl(rec - (p.total || 0)) + '</b>') : '') + '</div>' +
+    '<div style="display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.7rem">' +
+    '<button class="btn btn-sm btn-secondary" onclick="purCopiar(\'' + id + '\')">Copiar lista pro fornecedor</button>' +
+    '<button class="btn btn-sm btn-secondary" onclick="purCaixa(\'' + id + '\')">Lançar no Caixa</button></div></div>';
+}
+function purCopiar(id) {
+  var p = PURS[id]; if (!p) return;
+  var t = 'Pedido TRAMA (' + new Date(p.created_at).toLocaleDateString('pt-BR') + ')\n' + (p.items || []).map(function(i) { return '- ' + i.qty + 'x ' + i.product + ' (' + brl(i.unit || 0) + ')'; }).join('\n') + '\nFrete: ' + brl(p.freight || 0) + '\nTotal: ' + brl(p.total || 0);
+  (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(function() { toast('Lista copiada!'); }, function() { prompt('Copie a lista:', t); });
+}
+function purCaixa(id) {
+  var p = PURS[id]; if (!p) return;
+  var fr = +p.freight || 0, pecas = Math.round(((+p.total || 0) - fr) * 100) / 100, nome = p.supplier_name || 'Fornecedor';
+  dbGet('cash', 'select=id&order_id=eq.' + encodeURIComponent('PUR-' + id)).then(function(r) {
+    if (r && r.length) { toast('Esta compra já está no Caixa'); return; }
+    if (!confirm('Lançar no Caixa como saída?\n\nCompra fornecedor (' + nome + '): ' + brl(pecas) + '\nFrete: ' + brl(fr))) return;
+    var d = cxHoje();
+    dbIns('cash', { tipo: 'saida', categoria: 'Compra fornecedor', valor: pecas, forma: 'Pix', data: d, descricao: 'Pedido ' + nome, order_id: 'PUR-' + id }).then(function(x) {
+      if (!x) { toast('Erro ao lançar. Faça login de novo.'); return; }
+      (fr > 0 ? dbIns('cash', { tipo: 'saida', categoria: 'Frete', valor: fr, forma: 'Pix', data: d, descricao: 'Frete ' + nome, order_id: 'PUR-' + id + '-frete' }) : Promise.resolve()).then(function() { toast('Compra lançada no Caixa'); });
+    });
+  });
+}
 var PUR_ST = { cotado: 'Cotado', pedido: 'Pedido feito', pago: 'Pago', recebido: 'Recebido' };
 function loadPurchases() {
   dbGet('purchases', 'order=created_at.desc').then(function(r) {
@@ -2281,10 +2318,11 @@ function loadPurchases() {
     var inv = r.filter(function(p) { return p.status === 'pago' || p.status === 'recebido'; }).reduce(function(a, p) { return a + Number(p.total || 0); }, 0);
     document.getElementById('pur-summary').textContent = r.length ? 'Total já investido (pago ou recebido): ' + brl(inv) : '';
     document.getElementById('pur-list').innerHTML = r.length ? r.map(function(p) {
+      PURS[p.id] = p;
       var pcs = (p.items || []).reduce(function(a, i) { return a + i.qty; }, 0);
       return '<div class="order-card"><div style="display:flex;justify-content:space-between;gap:.5rem;flex-wrap:wrap"><div><div style="font-weight:800">' + esc(p.supplier_name || 'Fornecedor') + ' · ' + brl(p.total) + '</div><div style="font-size:.75rem;color:var(--muted)">' + new Date(p.created_at).toLocaleDateString('pt-BR') + ' · ' + pcs + ' peças · frete ' + brl(p.freight) + '</div>' +
         '<div style="font-size:.78rem;margin-top:.3rem">' + (p.items || []).map(function(i) { return i.qty + 'x ' + esc(i.product); }).join(', ') + '</div></div>' +
-        '<div style="display:flex;gap:.35rem;align-items:center"><select class="field" style="padding:.4rem .5rem;font-size:.78rem;width:auto" onchange="purStatus(\'' + p.id + '\',this.value)">' + Object.keys(PUR_ST).map(function(k) { return '<option value="' + k + '"' + (p.status === k ? ' selected' : '') + '>' + PUR_ST[k] + '</option>'; }).join('') + '</select><button class="btn btn-sm btn-ghost" onclick="purDel(\'' + p.id + '\')">x</button></div></div></div>';
+        '<div style="display:flex;gap:.35rem;align-items:center"><button class="btn btn-sm btn-primary" onclick="purVer(\'' + p.id + '\')">Ver pedido</button><select class="field" style="padding:.4rem .5rem;font-size:.78rem;width:auto" onchange="purStatus(\'' + p.id + '\',this.value)">' + Object.keys(PUR_ST).map(function(k) { return '<option value="' + k + '"' + (p.status === k ? ' selected' : '') + '>' + PUR_ST[k] + '</option>'; }).join('') + '</select><button class="btn btn-sm btn-ghost" onclick="purDel(\'' + p.id + '\')">x</button></div></div><div id="pd-' + p.id + '"></div></div>';
     }).join('') : '<p style="color:var(--muted);font-size:.85rem">Nenhuma compra salva. Use o simulador e clique em "Salvar como pedido".</p>';
   });
 }
