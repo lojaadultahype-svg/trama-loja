@@ -871,7 +871,8 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         </div>
         <div style="margin-top:.8rem;padding-top:.8rem;border-top:1px dashed var(--border)">
           <button class="btn btn-primary" style="background:#2e9e5b;border-color:#2e9e5b;width:100%" onclick="orcRegistrar()">Registrar venda presencial</button>
-          <div style="font-size:.72rem;color:var(--muted);margin-top:.35rem">Vendeu pessoalmente? Monte os itens acima e clique aqui: a venda entra em Pedidos (como entregue) e no Caixa.</div>
+          <label style="display:flex;gap:.4rem;align-items:center;font-size:.8rem;margin-top:.5rem"><input type="checkbox" id="orc-envconf" checked/> Mandar no WhatsApp do cliente: "Compra confirmada, recebemos seu pagamento"</label>
+          <div style="font-size:.72rem;color:var(--muted);margin-top:.35rem">Vendeu pessoalmente? Monte os itens acima e clique aqui: a venda entra em Pedidos (como entregue) e no Caixa. A mensagem só vai se o WhatsApp do cliente estiver preenchido, no idioma escolhido acima.</div>
         </div>
       </div>
     </div>
@@ -2188,11 +2189,18 @@ function orcRegistrar() {
   if (!confirm('Registrar venda presencial?\n\n' + nome + '\n' + resumo + '\nTotal: ' + brl(n.total) + ' (' + forma + ')\n\nEla entra em Pedidos (como entregue) e no Caixa.')) return;
   var id = 'BAL-' + Date.now();
   var items = ORC.filter(function(it) { return it.q; }).map(function(it) { return { name: it.nome || 'Item', size: it.tam || '', qty: it.q, price: orcEf(it), list_price: it.preco }; });
-  var tel = document.getElementById('orc-wa').value.trim();
+  var tel = document.getElementById('orc-wa').value.trim(), wn = tel.replace(/\D/g, ''); if (wn && wn.length <= 11) wn = '55' + wn;
+  var es = document.getElementById('orc-lang').value === 'es', pn = nome === 'Cliente presencial' ? '' : nome.split(/\s+/)[0];
+  var lista = ORC.filter(function(it) { return it.q; }).map(function(it, i) { return '• ' + it.q + 'x ' + ((es && window.trES) ? window.trES(it.nome || 'Item') : (it.nome || 'Item')) + (it.tam ? ' (' + it.tam + ')' : ''); }).join('\n');
+  var fEs = { pix: 'Pix', entrega: 'al recibir', dinheiro: 'efectivo' }[pg] || 'Pix';
+  var conf = es ? '¡Hola' + (pn ? ', ' + pn : '') + '! Compra confirmada \u2705\nRecibimos tu pago de ' + brl(n.total) + ' (' + fEs + ').\n\n' + lista + '\n\n¡Gracias por comprar en TRAMA! Cualquier cosa, solo escríbeme.'
+               : 'Oi' + (pn ? ', ' + pn : '') + '! Compra confirmada \u2705\nRecebemos seu pagamento de ' + brl(n.total) + ' (' + forma + ').\n\n' + lista + '\n\nObrigado por comprar na TRAMA! Qualquer coisa é só me chamar.';
+  var win = (wn && document.getElementById('orc-envconf') && document.getElementById('orc-envconf').checked) ? window.open('', '_blank') : null;
   db('orders', { method: 'POST', body: JSON.stringify({ id: id, nome: nome, email: null, tel: tel || '-', endereco: 'Venda presencial', items: items, total: Math.round(n.total * 100) / 100, payment: pg, status: 'entregue', created_at: new Date().toISOString() }) }).then(function(r) {
-    if (!r) { toast('Erro ao registrar. Faça login de novo.'); return; }
+    if (!r) { if (win) win.close(); toast('Erro ao registrar. Faça login de novo.'); return; }
     return dbIns('cash', { tipo: 'entrada', categoria: 'Venda', valor: Math.round(n.total * 100) / 100, forma: forma, data: cxHoje(), descricao: 'Presencial – ' + nome + ': ' + resumo, order_id: id }).then(function() {
       toast('Venda registrada! ' + brl(n.total));
+      if (win) win.location.href = 'https://wa.me/' + wn + '?text=' + encodeURIComponent(conf);
       orcClear(); loadAdminOrders();
     });
   });
