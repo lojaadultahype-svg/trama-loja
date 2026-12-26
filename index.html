@@ -1319,7 +1319,7 @@ function homeCatsV2() {
     return '<div class="cat-tile" onclick="nav(\'cat\',\'' + c + '\')">' + (ph ? '<img src="' + ph + '" alt="" loading="lazy"/>' : '') + '<div><b>' + CATS[c] + '</b><small>' + l.length + ' modelo' + (l.length === 1 ? '' : 's') + ' · ver todos →</small></div></div>';
   }).join('');
   var rows = document.getElementById('home-catrows');
-  var disp = PRODS.filter(function(p) { return p.disponivel; }).sort(function(x, y) { return (y.category === 'combos') - (x.category === 'combos'); });
+  var disp = PRODS.filter(function(p) { return p.disponivel; }).sort(function(x, y) { var o = { camisetas: 0, calcas: 1, combos: 9 }; var ox = o[x.category] !== undefined ? o[x.category] : 5, oy = o[y.category] !== undefined ? o[y.category] : 5; return ox - oy; });
   var dispHtml = disp.length ? '<section class="cat-row"><div class="cat-row-head"><div><div class="eyebrow" style="color:#4cd964;margin-bottom:.3rem">Pronta entrega • entrega hoje ou amanhã</div><h2 class="font-display display-md">Disponível hoje</h2></div></div><div class="grid4">' + disp.slice(0, 8).map(cardHTML).join('') + '</div></section>' : '';
   if (rows) rows.innerHTML = dispHtml + cats.map(function(c) {
     var l = PRODS.filter(function(p) { return p.category === c; }).sort(function(a, b) { return fem(a) - fem(b); });
