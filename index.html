@@ -1275,7 +1275,7 @@ setInterval(function() {
 }, 250);
 // Mostra so as categorias que tem produtos (menu, rodape e botoes da pagina inicial)
 function updateCats() {
-  dbGet('products', 'select=category').then(function(r) {
+  dbGet('products', 'select=category&ativo=not.is.false').then(function(r) {
     if (!r || !r.length) return;
     var has = {}; r.forEach(function(p) { has[p.category] = 1; });
     document.querySelectorAll('[data-cat]').forEach(function(a) { a.style.display = has[a.getAttribute('data-cat')] ? '' : 'none'; });
@@ -1337,7 +1337,7 @@ function homeCatsV2() {
 function renderHome() {
   updateCats();
   document.getElementById('home-bestsellers').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-  dbGet('products', 'order=created_at.desc&limit=60').then(function(r) {
+  dbGet('products', 'order=created_at.desc&limit=60&ativo=not.is.false').then(function(r) {
     PRODS = (r && r.length > 0) ? r : DEF;
     var combos = PRODS.filter(function(p) { return p.category === 'combos'; });
     document.getElementById('home-combos-wrap').style.display = combos.length ? '' : 'none';
@@ -1375,7 +1375,7 @@ function renderCat(slug) {
   document.getElementById('cat-title').textContent = CATS[slug] || slug;
   document.getElementById('cat-bc').innerHTML = '<a href="#" onclick="nav(\'home\');return false">Início</a> / <span>' + (CATS[slug] || slug) + '</span>';
   document.getElementById('cat-products').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
-  dbGet('products', 'category=eq.' + slug + '&order=created_at.desc').then(function(r) {
+  dbGet('products', 'category=eq.' + slug + '&order=created_at.desc&ativo=not.is.false').then(function(r) {
     var list = (r && r.length > 0) ? r : DEF.filter(function(p) { return p.category === slug; });
     var m = {}; PRODS.forEach(function(p) { m[p.id] = p; }); list.forEach(function(p) { m[p.id] = p; }); PRODS = Object.values(m);
     CAT_LIST = list; catFiltro(null);
@@ -1940,11 +1940,18 @@ function loadAdminProds() {
     var m = {}; PRODS.forEach(function(p) { m[p.id] = p; }); data.forEach(function(p) { m[p.id] = p; }); PRODS = Object.values(m);
     list.innerHTML = data.map(function(p) {
       var m0 = (p.media || [])[0]; var s = m0 ? gsrc(m0) : ''; var v = m0 ? isvid(m0) : false;
-      return '<div class="product-admin-card"><div class="product-admin-img">' + (s ? (v ? '<video src="' + s + '#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>' : '<img src="' + s + '" style="width:100%;height:100%;object-fit:cover"/>') : 'foto') + '</div><div style="flex:1"><div style="font-weight:700">' + p.name + '</div><div style="font-size:.78rem;color:var(--muted)">' + (CATS[p.category] || p.category) + ' - ' + brl(p.price) + ' - ' + (p.media || []).length + ' midias</div></div><button class="btn btn-secondary btn-sm" onclick="editProd(\'' + p.id + '\')">Editar</button></div>';
+      var pausado = p.ativo === false;
+      return '<div class="product-admin-card"' + (pausado ? ' style="opacity:.55"' : '') + '><div class="product-admin-img">' + (s ? (v ? '<video src="' + s + '#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>' : '<img src="' + s + '" style="width:100%;height:100%;object-fit:cover"/>') : 'foto') + '</div><div style="flex:1"><div style="font-weight:700">' + (pausado ? '<span style="background:#d94a5f;color:#fff;font-size:.6rem;font-weight:800;padding:.1rem .4rem;border-radius:99px;margin-right:.35rem">PAUSADO</span>' : '') + p.name + '</div><div style="font-size:.78rem;color:var(--muted)">' + (CATS[p.category] || p.category) + ' - ' + brl(p.price) + ' - ' + (p.media || []).length + ' midias</div></div><div style="display:flex;flex-direction:column;gap:.3rem"><button class="btn btn-secondary btn-sm" onclick="editProd(\'' + p.id + '\')">Editar</button><button class="btn btn-sm ' + (pausado ? 'btn-primary' : 'btn-ghost') + '" onclick="toggleAtivo(\'' + p.id + '\')">' + (pausado ? 'Ativar' : 'Pausar') + '</button></div></div>';
     }).join('');
   });
 }
 
+function toggleAtivo(id) {
+  var p = (PRODS || []).filter(function(x) { return String(x.id) === String(id); })[0]; if (!p) return;
+  var novo = p.ativo === false;
+  if (!novo && !confirm('Pausar "' + p.name + '"? Ele some do site até você ativar de novo.')) return;
+  dbUpd('products', id, { ativo: novo }).then(function() { p.ativo = novo; toast(novo ? 'Anúncio ativado: voltou para o site' : 'Anúncio pausado: não aparece mais no site'); loadAdminProds(); });
+}
 function openNewProd() {
   editId = null; tmpMedia = [];
   document.getElementById('prod-form-title').textContent = 'Novo produto';
