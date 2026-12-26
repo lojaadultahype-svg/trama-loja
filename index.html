@@ -241,6 +241,10 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 .ver-todas{font-size:.78rem;font-weight:800;color:var(--coral);text-decoration:none;white-space:nowrap}
 .badges{flex-direction:row;flex-wrap:wrap;gap:.3rem}
 .badge-tag{padding:.2rem .5rem;font-size:.56rem;letter-spacing:.03em}
+.media-preview-item{position:relative}
+.media-ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:2px;padding:3px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.media-ctrl button{border:none;background:rgba(14,14,16,.85);color:#c9a45c;font-size:.7rem;font-weight:800;border-radius:6px;padding:.3rem .45rem;cursor:pointer;touch-action:manipulation;min-width:28px}
+.media-ctrl .mc-capa{flex:1;font-size:.62rem}
 .badge-disp{background:#2e9e5b;color:#fff}
 .pf-look-row{display:flex;align-items:center;gap:.5rem;padding:.35rem .45rem;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:.8rem}
 .pf-look-row img{width:38px;height:38px;object-fit:cover;border-radius:6px}
@@ -1987,7 +1991,8 @@ function renderMediaPrev() {
     var capa = i === 0 ? '<div class="capa-label">CAPA</div>' : '';
     return '<div class="media-preview-item" draggable="true" ondragstart="dragStart(' + i + ')" ondragover="dragOver(event)" ondrop="dragDrop(' + i + ')">' +
       (v ? '<video src="' + s + '" muted autoplay loop playsinline style="width:100%;height:100%;object-fit:cover"></video>' : '<img src="' + s + '" style="width:100%;height:100%;object-fit:cover"/>') +
-      capa + '<button class="media-remove" onclick="rmMedia(' + i + ')">x</button></div>';
+      capa + '<button class="media-remove" onclick="rmMedia(' + i + ')">x</button>' +
+      '<div class="media-ctrl">' + (i > 0 ? '<button type="button" onclick="mvMedia(' + i + ',-1)" title="Mover para a esquerda">&#9664;</button>' : '<span></span>') + (i > 0 ? '<button type="button" class="mc-capa" onclick="capaMedia(' + i + ')">&#9733; Capa</button>' : '') + (i < tmpMedia.length - 1 ? '<button type="button" onclick="mvMedia(' + i + ',1)" title="Mover para a direita">&#9654;</button>' : '<span></span>') + '</div></div>';
   }).join('');
 }
 function dragStart(i) { dragIdx = i; }
@@ -1998,6 +2003,8 @@ function dragDrop(i) {
   tmpMedia.splice(i, 0, moved);
   dragIdx = null; renderMediaPrev(); toast('Ordem atualizada!');
 }
+function mvMedia(i, d) { var j = i + d; if (j < 0 || j >= tmpMedia.length) return; var m = tmpMedia.splice(i, 1)[0]; tmpMedia.splice(j, 0, m); renderMediaPrev(); }
+function capaMedia(i) { var m = tmpMedia.splice(i, 1)[0]; tmpMedia.unshift(m); renderMediaPrev(); toast('Capa definida!'); }
 function rmMedia(i) { tmpMedia.splice(i, 1); renderMediaPrev(); }
 
 function saveProd() {
