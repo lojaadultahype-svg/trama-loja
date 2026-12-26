@@ -2297,7 +2297,7 @@ function dvDraw() {
     if (d.alt) { yb -= 58; c.fillStyle = '#cfcac0'; dvFit(c, d.alt, '600 #px Inter', 30, W - 120); c.fillText(d.alt, 60, yb); }
     yb -= 70; c.fillStyle = GOLD; c.font = '800 96px Inter'; var bp = 'R$ ' + dvFmt(d.pix); c.fillText(bp, 60, yb); var bpw = c.measureText(bp).width; c.font = '700 36px Inter'; c.fillText('no Pix', 60 + bpw + 16, yb);
     yb -= 112; c.fillStyle = BONE; dvFit(c, d.tit.toUpperCase(), '#px Anton', 80, W - 120); c.fillText(d.tit.toUpperCase(), 60, yb);
-    if (d.look) { yb -= 92; dvPill(c, 'Conjunto em promoção', 60, yb, 46, GOLD, INK, 'left'); }
+    if (d.look) { yb -= 148; dvPill(c, 'Conjunto em promoção', 60, yb, 46, GOLD, INK, 'left'); }
   } else {
     dvPhoto(c, 0, 0, W, H); dvGrad(c, 0, H - 420, W, 420, 0, .9);
     var r = 165, cx2 = W - 70 - r, cy2 = 70 + r + 60;
