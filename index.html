@@ -228,6 +228,8 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 /* ===== Visual v2: topo compacto, categorias, selos e preço Pix ===== */
 @media(max-width:1023px){#hero{padding:1.1rem 0 .9rem}#hero .display-xl{font-size:2.35rem}#hero p{font-size:.84rem;margin-top:.55rem;line-height:1.5}#hero .hero-img-box{display:none}#hero .btn{padding:.6rem 1.1rem;font-size:.72rem}#hero .hero-grid{gap:1rem}}
 #home-cats{display:none}
+.cat-tiles{display:none!important}
+@media(max-width:767px){#home-cats{display:flex;margin:.2rem 0 1.25rem}#home-cats .tag{padding:.55rem 1.1rem;font-weight:800}}
 .cat-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-bottom:1.25rem}
 @media(min-width:768px){.cat-tiles{grid-template-columns:repeat(4,1fr);gap:1rem}}
 .cat-tile{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;cursor:pointer;background:#222229;border:1px solid rgba(201,164,92,.35);transition:transform .2s}
@@ -1247,7 +1249,7 @@ function updateCats() {
   });
 }
 var FIRST_CAT = 'camisetas';
-function goShop() { nav('home'); setTimeout(function() { var e = document.getElementById('home-cattiles'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }
+function goShop() { nav('home'); setTimeout(function() { var e = document.getElementById(window.innerWidth < 768 ? 'home-cats' : 'home-catrows'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }
 // Carrossel do banner: troca de produto a cada 4 segundos (pausa ao tocar)
 var heroTimer = null, heroIdx = 0;
 function heroCarousel(tops) {
