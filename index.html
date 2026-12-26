@@ -1228,7 +1228,7 @@ function cardHTML(p) {
   var ma = p.media || [];
   var mh = ma.length > 0 ? mel(ma[0]) + (isvid(ma[0]) ? PLAY_IC : '') : '<div class="product-img-placeholder">foto</div>';
   var isPromo = (p.tags || []).indexOf('promo') > -1;
-  var bgs = (isPromo ? '<span class="badge-tag badge-promo">Promoção' + (d > 0 ? ' -' + d + '%' : '') + '</span>' : (d >= 15 ? '<span class="badge-tag badge-promo">-' + d + '%</span>' : '')) + ((p.sizes || []).length && (p.sizes || []).every(function(z) { return (p.sold_out || []).indexOf(z) > -1; }) ? '<span class="badge-tag badge-esgotado">Esgotado</span>' : '') + (p.encomenda ? '<span class="badge-tag badge-enc">Encomenda</span>' : (p.disponivel ? '<span class="badge-tag badge-disp">Disponível</span>' : ''));
+  var bgs = (isPromo ? '<span class="badge-tag badge-promo">Promoção</span>' : '') + ((p.sizes || []).length && (p.sizes || []).every(function(z) { return (p.sold_out || []).indexOf(z) > -1; }) ? '<span class="badge-tag badge-esgotado">Esgotado</span>' : '') + (p.encomenda ? '<span class="badge-tag badge-enc">Encomenda</span>' : (p.disponivel ? '<span class="badge-tag badge-disp">Disponível</span>' : ''));
   return '<div class="product-card">' +
     '<div class="product-image" onclick="nav(\'product\',\'' + p.id + '\')">' + mh + '<div class="badges">' + bgs + '</div></div>' +
     '<div class="product-info" onclick="nav(\'product\',\'' + p.id + '\')">' +
