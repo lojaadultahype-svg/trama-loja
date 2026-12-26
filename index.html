@@ -1717,6 +1717,7 @@ function closeAdminLogin() { document.getElementById('admin-login').classList.ad
 function doAdminLogout() { setAuth(null); sessionStorage.removeItem('trama.adm'); nav('home'); updateGate(); }
 
 function showAdmin() {
+  try { localStorage.setItem('trama.notrack', '1'); } catch (e) {}
   var all = document.querySelectorAll('.view');
   for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
   document.getElementById('view-admin').classList.add('active');
@@ -2424,7 +2425,17 @@ renderHome();
 (function() { var m = location.hash.match(/^#p=(.+)$/); if (m) nav('product', decodeURIComponent(m[1])); })();
 </script>
 <!-- Contador de visitas (Vercel Web Analytics, gratuito) -->
-<script defer src="/_vercel/insights/script.js"></script>
+<!-- Nao conta as visitas do lojista: quem entra no Admin (ou abre o site com ?naocontar=1) fica fora da contagem -->
+<script>
+(function() {
+  try {
+    if (/[?&]naocontar=1/.test(location.search)) localStorage.setItem('trama.notrack', '1');
+    if (/[?&]naocontar=0/.test(location.search)) localStorage.removeItem('trama.notrack');
+    if (localStorage.getItem('trama.notrack') === '1') return;
+  } catch (e) {}
+  var s = document.createElement('script'); s.defer = true; s.src = '/_vercel/insights/script.js'; document.head.appendChild(s);
+})();
+</script>
 <script>
 /* ===== Idioma: Português / Español ===== */
 (function() {
