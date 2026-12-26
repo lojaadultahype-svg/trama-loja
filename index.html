@@ -241,6 +241,12 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 .ver-todas{font-size:.78rem;font-weight:800;color:var(--coral);text-decoration:none;white-space:nowrap}
 .badges{flex-direction:row;flex-wrap:wrap;gap:.3rem}
 .badge-tag{padding:.2rem .5rem;font-size:.56rem;letter-spacing:.03em}
+.badge-disp{background:#2e9e5b;color:#fff}
+.pf-look-row{display:flex;align-items:center;gap:.5rem;padding:.35rem .45rem;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:.8rem}
+.pf-look-row img{width:38px;height:38px;object-fit:cover;border-radius:6px}
+.pf-look-row.on{border-color:var(--coral);background:rgba(201,164,92,.08)}
+#prod-look a{display:flex;align-items:center;gap:.6rem;padding:.45rem;border:1px solid var(--border);border-radius:12px;text-decoration:none;color:var(--fg);margin-top:.4rem}
+#prod-look img{width:52px;height:52px;object-fit:cover;border-radius:8px}
 .badge-enc{background:rgba(14,14,16,.78);color:var(--coral);border:1px solid rgba(201,164,92,.6);backdrop-filter:blur(4px)}
 .price-pix-main{font-size:1.08rem;font-weight:800;color:var(--coral);margin-top:.3rem;line-height:1.2}
 .price-pix-main small{font-size:.7rem;font-weight:700}
@@ -302,7 +308,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         <a data-cat="calcas" class="nav-link" href="#" onclick="nav('cat','calcas');return false">Calcas</a>
         <a data-cat="jaquetas" class="nav-link" href="#" onclick="nav('cat','jaquetas');return false">Jaquetas</a>
         <a data-cat="acessorios" class="nav-link" href="#" onclick="nav('cat','acessorios');return false">Acessorios</a>
-        <a data-cat="combos" class="nav-link" href="#" onclick="nav('cat','combos');return false">Combos</a>
+        <a data-cat="combos" class="nav-link" href="#" onclick="nav('cat','combos');return false">Looks</a>
         <a class="nav-link" href="#" onclick="nav('provador');return false">Provador Virtual</a>
       </nav>
       <div class="header-actions">
@@ -334,7 +340,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
   <a data-cat="calcas" class="mobile-nav-link" href="#" onclick="nav('cat','calcas');closeMobileMenu();return false">Calcas</a>
   <a data-cat="jaquetas" class="mobile-nav-link" href="#" onclick="nav('cat','jaquetas');closeMobileMenu();return false">Jaquetas</a>
   <a data-cat="acessorios" class="mobile-nav-link" href="#" onclick="nav('cat','acessorios');closeMobileMenu();return false">Acessorios</a>
-      <a data-cat="combos" class="mobile-nav-link" href="#" onclick="nav('cat','combos');closeMobileMenu();return false">Combos</a>
+      <a data-cat="combos" class="mobile-nav-link" href="#" onclick="nav('cat','combos');closeMobileMenu();return false">Looks</a>
   <a class="mobile-nav-link" href="#" onclick="nav('provador');closeMobileMenu();return false">Provador Virtual</a>
   <div style="margin-top:auto;padding-top:2rem;display:flex;flex-direction:column;gap:.5rem">
     <button class="btn btn-secondary" onclick="toggleTheme();closeMobileMenu()">Alternar tema</button>
@@ -387,7 +393,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
     </div>
     <div id="home-combos-wrap" style="display:none;margin-top:3rem">
       <div class="eyebrow" style="margin-bottom:.5rem">Leve mais, pague menos</div>
-      <h2 class="font-display display-md" style="margin-bottom:1.5rem">Combos</h2>
+      <h2 class="font-display display-md" style="margin-bottom:1.5rem">Looks montados</h2>
       <div class="grid4" id="home-combos"></div>
     </div>
     <div class="eyebrow" style="margin-top:3rem;margin-bottom:.5rem">Novidades</div>
@@ -697,10 +703,23 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
             <div><label>Preco antigo (opcional)</label><input class="field" type="number" id="pf-oldprice" placeholder="119.90" step="0.01"/></div>
           </div>
           <div class="card" style="padding:.85rem;border-color:var(--coral)">
-            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:0"><input type="checkbox" id="pf-enc" style="width:1.1rem;height:1.1rem"/> <b>Sob encomenda</b> (peça ainda não está em estoque)</label>
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:0"><input type="checkbox" id="pf-enc" style="width:1.1rem;height:1.1rem" onchange="if(this.checked)document.getElementById('pf-disp').checked=false"/> <b>Sob encomenda</b> (peça ainda não está em estoque)</label>
             <div class="form-row col2" style="margin-top:.65rem">
               <div><label>Data do pedido ao fornecedor</label><input class="field" type="date" id="pf-enc-ped"/></div>
               <div><label>Entrega prevista ao cliente</label><input class="field" type="date" id="pf-enc-ent"/></div>
+            </div>
+          </div>
+          <div class="card" style="padding:.85rem;border-color:#2e9e5b">
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:0"><input type="checkbox" id="pf-disp" style="width:1.1rem;height:1.1rem" onchange="if(this.checked)document.getElementById('pf-enc').checked=false"/> <b>Disponível – pronta entrega</b> (já tenho a peça aqui)</label>
+            <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem">Mostra o selo verde "Disponível" no site e "Entrega hoje ou amanhã" na página da peça.</div>
+          </div>
+          <div class="card" style="padding:.85rem">
+            <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:0"><input type="checkbox" id="pf-look" style="width:1.1rem;height:1.1rem" onchange="pfLookToggle()"/> <b>Look montado</b> (conjunto com peças da loja)</label>
+            <div id="pf-look-box" style="display:none;margin-top:.6rem">
+              <div style="font-size:.72rem;color:var(--muted)">Toque nas peças que formam o look. Os tamanhos do conjunto (ex.: 40 + M) são criados sozinhos ao salvar.</div>
+              <div id="pf-look-list" style="display:grid;gap:.35rem;margin-top:.5rem;max-height:240px;overflow:auto"></div>
+              <div id="pf-look-res" style="font-size:.78rem;margin-top:.5rem"></div>
+              <button type="button" class="btn btn-sm btn-secondary" style="margin-top:.4rem" onclick="pfLookAplicar()">Preencher nome, fotos e preço sugerido</button>
             </div>
           </div>
           <div><label>Categoria</label>
@@ -711,7 +730,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
               <option value="calcas">Calcas</option>
               <option value="jaquetas">Jaquetas</option>
               <option value="acessorios">Acessorios</option>
-                  <option value="combos">Combos</option>
+                  <option value="combos">Looks montados</option>
             </select>
           </div>
           <div class="form-row col2">
@@ -1178,7 +1197,7 @@ function cardHTML(p) {
   var d = disc(p.price, p.old_price || p.oldPrice);
   var ma = p.media || [];
   var mh = ma.length > 0 ? mel(ma[0]) + (isvid(ma[0]) ? PLAY_IC : '') : '<div class="product-img-placeholder">foto</div>';
-  var bgs = (d >= 15 ? '<span class="badge-tag badge-promo">-' + d + '%</span>' : '') + ((p.sizes || []).length && (p.sizes || []).every(function(z) { return (p.sold_out || []).indexOf(z) > -1; }) ? '<span class="badge-tag badge-esgotado">Esgotado</span>' : '') + (p.encomenda ? '<span class="badge-tag badge-enc">Encomenda</span>' : '');
+  var bgs = (d >= 15 ? '<span class="badge-tag badge-promo">-' + d + '%</span>' : '') + ((p.sizes || []).length && (p.sizes || []).every(function(z) { return (p.sold_out || []).indexOf(z) > -1; }) ? '<span class="badge-tag badge-esgotado">Esgotado</span>' : '') + (p.encomenda ? '<span class="badge-tag badge-enc">Encomenda</span>' : (p.disponivel ? '<span class="badge-tag badge-disp">Disponível</span>' : ''));
   return '<div class="product-card">' +
     '<div class="product-image" onclick="nav(\'product\',\'' + p.id + '\')">' + mh + '<div class="badges">' + bgs + '</div></div>' +
     '<div class="product-info" onclick="nav(\'product\',\'' + p.id + '\')">' +
@@ -1275,7 +1294,7 @@ function renderHome() {
   });
 }
 
-var CATS = { camisetas: 'Camisetas', bermudas: 'Shorts e bermudas', moletons: 'Moletons', calcas: 'Calcas', jaquetas: 'Jaquetas', acessorios: 'Acessorios', combos: 'Combos' };
+var CATS = { camisetas: 'Camisetas', bermudas: 'Shorts e bermudas', moletons: 'Moletons', calcas: 'Calcas', jaquetas: 'Jaquetas', acessorios: 'Acessorios', combos: 'Looks' };
 
 var CAT_LIST = [];
 function catFiltro(tec, btn) {
@@ -1324,7 +1343,13 @@ function renderProdData(p) {
   document.getElementById('bb-price').textContent = brl(p.price); document.getElementById('bb-pix').textContent = brl(p.price * (1 - PIX_DESC)) + ' no Pix'; document.getElementById('bb-btn').textContent = 'Escolher tamanho';
   document.getElementById('prod-pix').textContent = 'ou ' + brl(p.price * (1 - PIX_DESC)) + ' no Pix (10% off)';
   var encBox = document.getElementById('prod-enc');
-  if (p.encomenda) { encBox.innerHTML = encTexto(p); encBox.style.display = 'block'; } else encBox.style.display = 'none';
+  encBox.style.borderColor = '';
+  if (p.encomenda) { encBox.innerHTML = encTexto(p); encBox.style.display = 'block'; }
+  else if (p.disponivel) { encBox.innerHTML = '<b style="color:#4cd964">✓ Disponível – pronta entrega</b><br><span style="font-size:.85em">Entrega hoje ou amanhã em São Félix do Xingu.</span>'; encBox.style.borderColor = '#2e9e5b'; encBox.style.display = 'block'; }
+  else encBox.style.display = 'none';
+  var lk = document.getElementById('prod-look'); if (!lk) { encBox.insertAdjacentHTML('afterend', '<div id="prod-look" style="margin:.75rem 0"></div>'); lk = document.getElementById('prod-look'); }
+  var lps = (p.look_items || []).map(function(id) { return (PRODS || []).filter(function(x) { return String(x.id) === String(id); })[0]; }).filter(Boolean);
+  lk.innerHTML = lps.length ? '<div style="font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em">Peças deste look</div>' + lps.map(function(x) { var mm = (x.media || []).filter(function(z) { return !isvid(z); })[0]; return '<a href="#" onclick="nav(\'product\',\'' + x.id + '\');return false">' + (mm ? '<img src="' + gsrc(mm) + '" alt=""/>' : '') + '<span style="flex:1;font-size:.85rem;font-weight:700">' + esc(x.name) + '</span><span style="font-size:.8rem;color:var(--coral);font-weight:800">' + brl(x.price * (1 - PIX_DESC)) + ' Pix</span></a>'; }).join('') : '';
   var op = document.getElementById('prod-oldprice');
   if (p.old_price || p.oldPrice) { op.textContent = brl(p.old_price || p.oldPrice); op.style.display = 'inline'; } else op.style.display = 'none';
 
@@ -1833,6 +1858,7 @@ function openNewProd() {
   document.getElementById('pf-desc').value = ''; document.getElementById('pf-media-link').value = '';
   document.getElementById('pf-del-btn').style.display = 'none';
   document.getElementById('pf-enc').checked = false; document.getElementById('pf-enc-ped').value = ''; document.getElementById('pf-enc-ent').value = '';
+  document.getElementById('pf-disp').checked = false; document.getElementById('pf-look').checked = false; PF_LOOK = []; pfLookToggle();
   var ts = document.querySelectorAll('#pf-sizes .tag, #pf-soldout .tag, #pf-colors .tag, .admin-section .tag[data-tag]');
   for (var i = 0; i < ts.length; i++) ts[i].classList.remove('active');
   var sns = SIZES_ALL;
@@ -1860,6 +1886,7 @@ function editProd(id) {
   document.getElementById('pf-media-link').value = '';
   document.getElementById('pf-del-btn').style.display = 'flex';
   document.getElementById('pf-enc').checked = !!p.encomenda; document.getElementById('pf-enc-ped').value = p.pedido_data || ''; document.getElementById('pf-enc-ent').value = p.entrega_data || '';
+  document.getElementById('pf-disp').checked = !!p.disponivel; PF_LOOK = (p.look_items || []).slice(); document.getElementById('pf-look').checked = PF_LOOK.length > 0; pfLookToggle();
 
   var szTags = document.querySelectorAll('#pf-sizes .tag');
   for (var j = 0; j < szTags.length; j++) szTags[j].classList.toggle('active', (p.sizes || []).indexOf(szTags[j].textContent.trim()) > -1);
@@ -1999,9 +2026,50 @@ function saveProd() {
     if ((bv && bv.value) || (cv && cv.value) || (qv && qv.value) || (lv && lv.value)) { sc[sn] = { b: parseFloat(bv.value) || null, c: cv ? parseFloat(cv.value) || null : null, q: qv ? parseFloat(qv.value) || null : null, l: lv ? parseFloat(lv.value) || null : null }; }
   }
 
-  var data = { name: name, price: price, old_price: op, category: cat, description: desc, sizes: sizes, sold_out: soldOut, colors: colors, tags: tags, media: tmpMedia, size_chart: sc, encomenda: document.getElementById('pf-enc').checked, tecido: document.getElementById('pf-tecido').value || null, modelagem: document.getElementById('pf-modelagem').value || null, pedido_data: document.getElementById('pf-enc-ped').value || null, entrega_data: document.getElementById('pf-enc-ent').value || null };
+  var isLook = document.getElementById('pf-look').checked && PF_LOOK.length > 1;
+  if (document.getElementById('pf-look').checked && PF_LOOK.length < 2) { toast('Escolha pelo menos 2 peças para o look'); return; }
+  if (isLook) { cat = 'combos'; sizes = pfLookTamanhos(); soldOut = []; }
+  var data = { disponivel: document.getElementById('pf-disp').checked, look_items: isLook ? PF_LOOK.slice() : null, name: name, price: price, old_price: op, category: cat, description: desc, sizes: sizes, sold_out: soldOut, colors: colors, tags: tags, media: tmpMedia, size_chart: sc, encomenda: document.getElementById('pf-enc').checked, tecido: document.getElementById('pf-tecido').value || null, modelagem: document.getElementById('pf-modelagem').value || null, pedido_data: document.getElementById('pf-enc-ped').value || null, entrega_data: document.getElementById('pf-enc-ent').value || null };
   var fn = editId ? dbUpd('products', editId, data) : dbIns('products', Object.assign({ id: uid(), created_at: new Date().toISOString() }, data));
   fn.then(function() { toast('Produto salvo!'); closeProdForm(); loadAdminProds(); });
+}
+var PF_LOOK = [];
+function pfLookPecas() { return PF_LOOK.map(function(id) { return (PRODS || []).filter(function(p) { return String(p.id) === String(id); })[0]; }).filter(Boolean); }
+function pfLookToggle() {
+  var on = document.getElementById('pf-look').checked; document.getElementById('pf-look-box').style.display = on ? '' : 'none'; if (!on) return;
+  var ps = (PRODS || []).filter(function(p) { return p.category !== 'combos' && String(p.id) !== String(editId); }).sort(function(a, b) { return String(a.category).localeCompare(String(b.category)) || String(a.name).localeCompare(String(b.name)); });
+  document.getElementById('pf-look-list').innerHTML = ps.map(function(p) {
+    var m = (p.media || []).filter(function(x) { return !isvid(x); })[0];
+    return '<div class="pf-look-row' + (PF_LOOK.indexOf(String(p.id)) > -1 ? ' on' : '') + '" onclick="pfLookSel(\'' + p.id + '\',this)">' + (m ? '<img src="' + esc(gsrc(m)) + '" alt=""/>' : '<span style="width:38px"></span>') + '<span style="flex:1">' + esc(p.name) + '</span><b>' + brl(p.price) + '</b></div>';
+  }).join('');
+  pfLookResumo();
+}
+function pfLookSel(id, el) { id = String(id); var i = PF_LOOK.indexOf(id); if (i > -1) PF_LOOK.splice(i, 1); else PF_LOOK.push(id); el.classList.toggle('on', i < 0); pfLookResumo(); }
+function pfLookSoma() { return pfLookPecas().reduce(function(a, p) { return a + (+p.price || 0); }, 0); }
+function pfLookSug() { var s = pfLookSoma(); return Math.max(9.9, Math.floor(s * 0.95 / 5) * 5 - 0.1); }
+function pfLookResumo() {
+  var ps = pfLookPecas(), el = document.getElementById('pf-look-res'); if (!el) return;
+  if (ps.length < 2) { el.innerHTML = '<span style="color:var(--muted)">Escolha pelo menos 2 peças.</span>'; return; }
+  var s = pfLookSoma(), sug = pfLookSug();
+  el.innerHTML = '<b>' + ps.length + ' peças</b> · separadas ' + brl(s) + ' (' + brl(s * (1 - PIX_DESC)) + ' no Pix)<br>Preço sugerido do look: <b style="color:var(--coral)">' + brl(sug) + '</b> → ' + brl(sug * (1 - PIX_DESC)) + ' no Pix';
+}
+function pfLookTamanhos() {
+  var ps = pfLookPecas(), out = [''];
+  ps.forEach(function(p) { var sz = (p.sizes || []).filter(function(z) { return (p.sold_out || []).indexOf(z) < 0; }); if (!sz.length) sz = ['Único']; var nx = []; out.forEach(function(o) { sz.forEach(function(z) { nx.push(o ? o + ' + ' + z : z); }); }); out = nx; });
+  return out.slice(0, 60);
+}
+function pfLookAplicar() {
+  var ps = pfLookPecas(); if (ps.length < 2) { toast('Escolha pelo menos 2 peças'); return; }
+  var curto = function(n) { return String(n).replace(/\s(Preta|Preto|Azul.*|Cinza|Branca|Branco|Vermelha|Verde|Bege|Marrom|Rosa|Vinho)$/, ''); };
+  if (!document.getElementById('pf-name').value.trim()) document.getElementById('pf-name').value = 'Look ' + ps.map(function(p) { return curto(p.name); }).join(' + ');
+  document.getElementById('pf-price').value = pfLookSug().toFixed(2);
+  document.getElementById('pf-oldprice').value = pfLookSoma().toFixed(2);
+  document.getElementById('pf-cat').value = 'combos';
+  if (!document.getElementById('pf-desc').value.trim()) document.getElementById('pf-desc').value = 'Look montado com: ' + ps.map(function(p) { return p.name; }).join(', ') + '. Escolha o tamanho de cada peça (ex.: 40 + M).';
+  var fotos = []; ps.forEach(function(p) { (p.media || []).filter(function(x) { return !isvid(x); }).slice(0, 2).forEach(function(m) { fotos.push(m); }); });
+  if (!tmpMedia.length) { tmpMedia = fotos; if (typeof renderMediaPrev === 'function') renderMediaPrev(); }
+  var anyEnc = ps.some(function(p) { return p.encomenda; }); document.getElementById('pf-enc').checked = anyEnc; document.getElementById('pf-disp').checked = !anyEnc && ps.every(function(p) { return p.disponivel; });
+  toast('Look preenchido! Confira e salve.');
 }
 function deleteProd() {
   if (!confirm('Excluir este produto?')) return;
@@ -2739,7 +2807,7 @@ renderHome();
     'Mais vendido': 'Más vendido', 'Promocao': 'Oferta', 'Promoção': 'Oferta',
     'Entrega na cidade': 'Entrega en la ciudad', 'Prove em casa': 'Prueba en casa', '10% off no Pix': '10% off con Pix', 'Resposta rápida': 'Respuesta rápida',
     'Destaques': 'Destacados', 'Escolha a sua': 'Elige la tuya', 'Linha jeans': 'Línea jeans', 'Todos os jeans': 'Todos los jeans',
-    'Novidades': 'Novedades', 'no Pix': 'con Pix', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
+    'Novidades': 'Novedades', 'no Pix': 'con Pix', 'Disponível': 'Disponible', 'Looks': 'Looks', 'Looks montados': 'Looks armados', 'Peças deste look': 'Prendas de este look', '✓ Disponível – pronta entrega': '✓ Disponible – entrega inmediata', 'Entrega hoje ou amanhã em São Félix do Xingu.': 'Entrega hoy o mañana en São Félix do Xingu.', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
     'Toque para ampliar': 'Toca para ampliar', 'Cor:': 'Color:', 'Tamanho - toque para selecionar:': 'Talla - toca para elegir:', 'Qtd': 'Cant.',
     'Adicionar a sacola': 'Agregar a la bolsa', 'Adicionar à sacola': 'Agregar a la bolsa', 'Confirmar pedido agora': 'Confirmar pedido ahora', 'Quero provar em casa': 'Quiero probar en casa',
     'Levamos as peças até você em São Félix do Xingu. Você prova e paga só o que ficar.': 'Llevamos las prendas hasta ti en São Félix do Xingu. Te las pruebas y pagas solo lo que te quedes.',
