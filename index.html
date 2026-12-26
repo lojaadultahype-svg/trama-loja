@@ -267,6 +267,7 @@ a[onclick*="nav('provador')"],#hero .btn[onclick="nav('provador')"]{display:none
 .card-dots{position:absolute;bottom:.5rem;left:0;right:0;display:flex;justify-content:center;gap:4px;z-index:2;pointer-events:none}
 .card-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);transition:all .3s}
 .card-dots i.on{background:#c9a45c;width:14px;border-radius:4px}
+.price-eco{font-size:.72rem;font-weight:800;color:#4cd964;margin-top:.15rem}
 .price-de{font-size:.74rem;color:var(--muted);margin-top:.3rem}
 .price-de s{opacity:.9}
 .price-pix-main{font-size:1.08rem;font-weight:800;color:var(--coral);margin-top:.05rem;line-height:1.2}
@@ -1243,7 +1244,7 @@ function cardHTML(p) {
     '<div class="product-name">' + p.name + '</div>' + (p.tecido || p.modelagem ? '<div style="font-size:.72rem;color:var(--muted);margin-top:.1rem">' + [p.tecido, p.modelagem].filter(Boolean).join(' · ') + '</div>' : '') +
     '<div class="price-de">De <s>' + brl(p.price) + '</s> por</div>' +
     '<div class="price-pix-main">' + brl(p.price * (1 - PIX_DESC)) + ' <small>no Pix</small></div>' +
-    (p.category === 'combos' && (p.old_price || p.oldPrice) ? '<div class="price-alt">Separadas: ' + brl(p.old_price || p.oldPrice) + '</div>' : '') +
+    (p.category === 'combos' && (p.old_price || p.oldPrice) > p.price ? '<div class="price-eco">Economize ' + brl(((p.old_price || p.oldPrice) - p.price) * (1 - PIX_DESC)) + ' levando o look</div>' : '') +
     '</div></div>';
 }
 
@@ -2913,7 +2914,7 @@ renderHome();
     'Seu nome': 'Tu nombre', 'seu@email.com': 'tu@email.com', 'Seu bairro': 'Tu barrio', 'Rua, número, referência...': 'Calle, número, referencia...'
   };
   var F = [
-    [/ no Pix\b/g, ' con Pix'], [/^ou (.+) na entrega$/, 'o $1 al recibir'], [/\bpeças\b/g, 'prendas'], [/\bpeça\b/g, 'prenda'],
+    [/ no Pix\b/g, ' con Pix'], [/^Economize (.+) levando o look$/, 'Ahorra $1 llevando el look'], [/^ou (.+) na entrega$/, 'o $1 al recibir'], [/\bpeças\b/g, 'prendas'], [/\bpeça\b/g, 'prenda'],
     [/Pedido em /g, 'Pedido el '], [/[Cc]hega em /g, 'Llega el '],
     [/Calça Jeans/g, 'Pantalón Jeans'], [/Calça jeans/g, 'Pantalón jeans'], [/Calça/g, 'Pantalón'], [/Boné/g, 'Gorra'],
     [/Adicionado à sacola/g, 'Agregado a la bolsa'], [/Adicionado/g, 'Agregado'], [/esgotado/g, 'agotado'],
