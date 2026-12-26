@@ -247,6 +247,20 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 .price-alt{font-size:.72rem;color:var(--muted);margin-top:.1rem}
 .price-alt s{margin-left:.25rem;opacity:.8}
 #wa-btn{width:2.9rem;height:2.9rem;bottom:1rem;right:1rem}
+/* ===== Admin: Divulgação (molduras) ===== */
+.dv-wrap{display:grid;gap:1rem}
+@media(min-width:900px){.dv-wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.dv-box{border:1px solid var(--border);border-radius:var(--rad);padding:1rem;background:var(--card)}
+.dv-lb{font-size:.72rem;font-weight:700;display:block;margin-bottom:.2rem}
+.dv-g2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.dv-models{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.dv-model{border:2px solid var(--border);border-radius:10px;padding:.45rem .3rem;font-size:.7rem;font-weight:800;text-align:center;cursor:pointer;background:transparent;color:var(--fg)}
+.dv-model.on{border-color:var(--coral);color:var(--coral)}
+.dv-thumbs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.3rem}
+.dv-thumbs img{width:58px;height:58px;object-fit:cover;border-radius:8px;border:2px solid transparent;cursor:pointer;flex-shrink:0}
+.dv-thumbs img.on{border-color:var(--coral)}
+#dv-canvas{width:100%;height:auto;border-radius:12px;display:block;background:#111;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+.dv-range{width:100%;accent-color:#c9a45c}
 </style>
 <link rel="icon" type="image/jpeg" href="WhatsApp%20Image%202026-11-12%20at%2023.48.07.jpeg"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ClothingStore","name":"TRAMA Luxury","url":"https://trama-loja.vercel.app/","image":"https://trama-loja.vercel.app/WhatsApp%20Image%202026-11-12%20at%2023.48.07.jpeg","telephone":"+55-94-98155-2665","areaServed":"São Félix do Xingu","address":{"@type":"PostalAddress","addressLocality":"São Félix do Xingu","addressRegion":"PA","addressCountry":"BR"}}</script>
@@ -663,6 +677,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
       <button class="admin-tab" onclick="showTab('compras',this)">Compras</button>
       <button class="admin-tab" onclick="showTab('orcamento',this);orcInit()">Orçamento</button>
       <button class="admin-tab" onclick="showTab('caixa',this);loadCaixa()">Caixa</button>
+      <button class="admin-tab" onclick="showTab('divulgacao',this);dvInit()">Divulgação</button>
       <button class="admin-tab" onclick="showTab('config',this)">Config</button>
     </div>
 
@@ -936,6 +951,47 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         <button class="btn btn-primary" style="margin-top:.7rem" onclick="cxAdd()">Lançar</button>
       </div>
       <div id="cx-lista"></div>
+    </div>
+
+    <!-- DIVULGACAO (molduras prontas) -->
+    <div class="admin-section" id="admin-divulgacao">
+      <h2 class="font-display" style="font-size:1.5rem;margin-bottom:.3rem">Divulgação</h2>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:1rem">Monte a imagem do anúncio: escolha o produto, a foto e o modelo, ajuste preço, tamanho e cor, e baixe pronta para o WhatsApp ou Instagram.</p>
+      <div class="dv-wrap">
+        <div class="dv-box">
+          <label class="dv-lb">Produto</label>
+          <select class="field" id="dv-prod" onchange="dvProd()"></select>
+          <label class="dv-lb" style="margin-top:.7rem">Foto</label>
+          <div class="dv-thumbs" id="dv-thumbs"></div>
+          <label class="btn btn-sm btn-secondary" style="margin-top:.4rem;display:inline-flex;cursor:pointer">Usar foto do aparelho<input type="file" accept="image/*" id="dv-file" style="display:none" onchange="dvFile(this)"/></label>
+          <label class="dv-lb" style="margin-top:.8rem">Modelo</label>
+          <div class="dv-models" id="dv-models"></div>
+          <label class="dv-lb" style="margin-top:.7rem">Formato</label>
+          <select class="field" id="dv-fmt" onchange="dvDraw()"><option value="post">Post / WhatsApp (4:5)</option><option value="story">Status / Story (9:16)</option><option value="quad">Quadrado (1:1)</option></select>
+          <div style="margin-top:.7rem"><label class="dv-lb">Título</label><input class="field" id="dv-tit" oninput="dvDraw()"/></div>
+          <div class="dv-g2" style="margin-top:.5rem">
+            <div><label class="dv-lb">Tamanho</label><input class="field" id="dv-tam" placeholder="ex.: 40 ou M" oninput="dvDraw()"/></div>
+            <div><label class="dv-lb">Cor</label><input class="field" id="dv-cor" placeholder="ex.: Azul" oninput="dvDraw()"/></div>
+            <div><label class="dv-lb">Preço no Pix (R$)</label><input class="field" id="dv-pix" inputmode="decimal" oninput="dvDraw()"/></div>
+            <div><label class="dv-lb">Preço normal (R$)</label><input class="field" id="dv-pre" inputmode="decimal" oninput="dvDraw()"/></div>
+          </div>
+          <div class="dv-g2" style="margin-top:.5rem">
+            <div><label class="dv-lb">Selo</label><select class="field" id="dv-selo" onchange="dvDraw()"><option>Pronta entrega</option><option>Encomenda</option><option>Novidade</option><option>Últimas peças</option><option>Promoção</option><option value="">Sem selo</option></select></div>
+            <div><label class="dv-lb">Detalhe (opcional)</label><input class="field" id="dv-det" placeholder="ex.: Com elastano" oninput="dvDraw()"/></div>
+          </div>
+          <label class="dv-lb" style="margin-top:.8rem">Ajustar foto</label>
+          <div style="font-size:.7rem;color:var(--muted)">Zoom</div><input type="range" class="dv-range" id="dv-zoom" min="1" max="2.5" step="0.01" value="1" oninput="dvDraw()"/>
+          <div class="dv-g2"><div><div style="font-size:.7rem;color:var(--muted)">Horizontal</div><input type="range" class="dv-range" id="dv-px" min="0" max="1" step="0.01" value="0.5" oninput="dvDraw()"/></div><div><div style="font-size:.7rem;color:var(--muted)">Vertical</div><input type="range" class="dv-range" id="dv-py" min="0" max="1" step="0.01" value="0.4" oninput="dvDraw()"/></div></div>
+        </div>
+        <div>
+          <canvas id="dv-canvas" width="1080" height="1350"></canvas>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.8rem">
+            <button class="btn btn-primary" onclick="dvBaixar()">Baixar imagem</button>
+            <button class="btn btn-secondary" id="dv-share" onclick="dvShare()">Compartilhar</button>
+          </div>
+          <div id="dv-msg" style="font-size:.75rem;color:var(--muted);margin-top:.4rem"></div>
+        </div>
+      </div>
     </div>
 
     <div class="admin-section" id="admin-config">
@@ -2038,6 +2094,138 @@ function cxVendaPedido(o) {
     dbIns('cash', { tipo: 'entrada', categoria: 'Venda', valor: +o.total || 0, forma: ({ pix: 'Pix', entrega: 'Na entrega', dinheiro: 'Dinheiro' })[o.payment] || 'Pix', data: cxHoje(), descricao: 'Pedido de ' + (o.nome || 'cliente'), order_id: String(o.id) }).then(function(x) { if (x) toast('Venda lançada no Caixa'); });
   });
 }
+var DV = { img: null, logo: null, model: 'classico', ready: false };
+var DV_MODELS = [['classico', 'Clássico'], ['minimal', 'Minimal'], ['luxo', 'Luxo'], ['etiqueta', 'Etiqueta']];
+function dvInit() {
+  var s = document.getElementById('dv-prod'); if (!s) return;
+  if (!DV.ready) {
+    DV.ready = true;
+    document.getElementById('dv-models').innerHTML = DV_MODELS.map(function(m) { return '<button type="button" class="dv-model' + (m[0] === DV.model ? ' on' : '') + '" data-m="' + m[0] + '" onclick="dvModel(\'' + m[0] + '\')">' + m[1] + '</button>'; }).join('');
+    var lg = new Image(); lg.onload = function() { DV.logo = lg; dvDraw(); }; lg.src = 'WhatsApp%20Image%202026-11-12%20at%2023.48.07.jpeg';
+    if (!(navigator.canShare)) document.getElementById('dv-share').style.display = 'none';
+  }
+  var ps = (PRODS || []).filter(function(p) { return p.category !== 'combos'; }).sort(function(a, b) { return String(a.name).localeCompare(String(b.name)); });
+  var cur = s.value;
+  s.innerHTML = ps.map(function(p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+  if (cur) s.value = cur;
+  if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('40px Anton'), document.fonts.load('800 40px Inter'), document.fonts.load('600 40px Inter')]).then(function() { dvDraw(); });
+  dvProd();
+}
+function dvModel(m) { DV.model = m; document.querySelectorAll('.dv-model').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-m') === m); }); dvDraw(); }
+function dvNum(v) { v = String(v || '').replace(/[^\d,.]/g, ''); if (v.indexOf(',') > -1) v = v.replace(/\./g, '').replace(',', '.'); return parseFloat(v) || 0; }
+function dvFmt(n) { return n.toFixed(2).replace('.', ','); }
+function dvProd() {
+  var id = document.getElementById('dv-prod').value, p = (PRODS || []).filter(function(x) { return String(x.id) === id; })[0]; if (!p) return;
+  var n = String(p.name || ''), m = n.match(/^(.*?)(\s(Preta|Preto|Azul.*|Cinza|Branca|Branco|Vermelha|Verde|Bege|Marrom|Rosa|Vinho))$/);
+  document.getElementById('dv-tit').value = m ? m[1] : n;
+  document.getElementById('dv-cor').value = m ? m[3] : '';
+  var szs = (p.sizes || []).filter(function(z) { return (p.sold_out || []).indexOf(z) < 0; });
+  document.getElementById('dv-tam').value = szs.join(', ');
+  document.getElementById('dv-pix').value = dvFmt(Math.round(p.price * (1 - PIX_DESC) * 100) / 100);
+  document.getElementById('dv-pre').value = dvFmt(+p.price);
+  document.getElementById('dv-selo').value = p.encomenda ? 'Encomenda' : 'Pronta entrega';
+  document.getElementById('dv-det').value = [p.tecido, p.modelagem].filter(Boolean).join(' ');
+  var media = (p.media || []).filter(function(x) { return !isvid(x); }).map(gsrc);
+  document.getElementById('dv-thumbs').innerHTML = media.map(function(u, i) { return '<img src="' + esc(u) + '" data-u="' + esc(u) + '" class="' + (i === 0 ? 'on' : '') + '" onclick="dvPick(this)" crossorigin="anonymous"/>'; }).join('');
+  if (media[0]) dvLoad(media[0]); else { DV.img = null; dvDraw(); }
+}
+function dvPick(el) { document.querySelectorAll('#dv-thumbs img').forEach(function(i) { i.classList.remove('on'); }); el.classList.add('on'); dvLoad(el.getAttribute('data-u')); }
+function dvLoad(u) {
+  var im = new Image(); im.crossOrigin = 'anonymous';
+  im.onload = function() { DV.img = im; document.getElementById('dv-zoom').value = 1; document.getElementById('dv-px').value = .5; document.getElementById('dv-py').value = .4; dvDraw(); };
+  im.onerror = function() { document.getElementById('dv-msg').textContent = 'Não consegui carregar essa foto. Tente outra ou use uma do aparelho.'; };
+  im.src = u + (u.indexOf('?') > -1 ? '&' : '?') + 'dv=1';
+}
+function dvFile(inp) {
+  var f = inp.files && inp.files[0]; if (!f) return;
+  var r = new FileReader(); r.onload = function() { var im = new Image(); im.onload = function() { DV.img = im; dvDraw(); }; im.src = r.result; }; r.readAsDataURL(f);
+  document.querySelectorAll('#dv-thumbs img').forEach(function(i) { i.classList.remove('on'); });
+}
+function dvRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
+function dvFit(c, txt, font, max, maxW) { var s = max; do { c.font = font.replace('#', s); s -= 2; } while (c.measureText(txt).width > maxW && s > 18); return s + 2; }
+function dvPhoto(c, x, y, w, h) {
+  c.fillStyle = '#1b1b20'; c.fillRect(x, y, w, h);
+  var im = DV.img; if (!im) { c.fillStyle = '#55555c'; c.font = '600 36px Inter'; c.textAlign = 'center'; c.fillText('Escolha uma foto', x + w / 2, y + h / 2); c.textAlign = 'left'; return; }
+  var z = +document.getElementById('dv-zoom').value, px = +document.getElementById('dv-px').value, py = +document.getElementById('dv-py').value;
+  var s = Math.max(w / im.width, h / im.height) * z, dw = im.width * s, dh = im.height * s;
+  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(im, x + (w - dw) * px, y + (h - dh) * py, dw, dh); c.restore();
+}
+function dvGrad(c, x, y, w, h, a0, a1) { var g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(14,14,16,' + a0 + ')'); g.addColorStop(1, 'rgba(14,14,16,' + a1 + ')'); c.fillStyle = g; c.fillRect(x, y, w, h); }
+function dvLogo(c, x, y, sz, light) {
+  if (DV.logo) { var l = DV.logo; c.save(); dvRR(c, x, y, sz, sz, sz * .18); c.clip(); c.drawImage(l, l.width * .2, l.height * .12, l.width * .6, l.height * .6, x, y, sz, sz); c.restore(); c.strokeStyle = 'rgba(201,164,92,.7)'; c.lineWidth = 2; dvRR(c, x, y, sz, sz, sz * .18); c.stroke(); }
+  c.fillStyle = light ? '#0e0e10' : '#f6f4ef'; c.font = Math.round(sz * .52) + 'px Anton'; c.textBaseline = 'middle'; c.fillText('TRAMA', x + sz + sz * .22, y + sz / 2 + 2); c.textBaseline = 'alphabetic';
+}
+function dvPill(c, txt, x, y, h, bg, fg, align) {
+  if (!txt) return; c.font = '800 ' + Math.round(h * .42) + 'px Inter'; var w = c.measureText(txt.toUpperCase()).width + h * 1.1; if (align === 'right') x -= w; if (align === 'center') x -= w / 2;
+  c.fillStyle = bg; dvRR(c, x, y, w, h, h / 2); c.fill(); c.fillStyle = fg; c.textBaseline = 'middle'; c.textAlign = 'center'; c.fillText(txt.toUpperCase(), x + w / 2, y + h / 2 + 1); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
+}
+function dvData() {
+  var g = function(id) { return document.getElementById(id).value.trim(); };
+  var pix = dvNum(g('dv-pix')), pre = dvNum(g('dv-pre')), tam = g('dv-tam'), cor = g('dv-cor'), det = g('dv-det');
+  var info = [det, cor ? 'Cor ' + cor : '', tam ? 'Tam. ' + tam : ''].filter(Boolean).join('  •  ');
+  return { tit: g('dv-tit') || 'Produto', info: info, pix: pix, pre: pre, selo: g('dv-selo'), alt: pre > pix ? 'ou R$ ' + dvFmt(pre) + ' na entrega' : '' };
+}
+function dvDraw() {
+  var cv = document.getElementById('dv-canvas'); if (!cv) return;
+  var f = document.getElementById('dv-fmt').value, W = 1080, H = f === 'story' ? 1920 : (f === 'quad' ? 1080 : 1350);
+  cv.width = W; cv.height = H; var c = cv.getContext('2d'), d = dvData(), GOLD = '#c9a45c', INK = '#0e0e10', BONE = '#f6f4ef';
+  c.fillStyle = INK; c.fillRect(0, 0, W, H);
+  var price = 'R$ ' + dvFmt(d.pix);
+  if (DV.model === 'classico') {
+    var ph = Math.round(H * (f === 'quad' ? .6 : .69)); dvPhoto(c, 0, 0, W, ph);
+    dvGrad(c, 0, 0, W, 190, .75, 0); dvGrad(c, 0, ph - 230, W, 230, 0, 1);
+    dvLogo(c, 48, 44, 88); dvPill(c, d.selo, W - 48, 56, 60, GOLD, INK, 'right');
+    var y = ph + 20; c.fillStyle = BONE; var ts = dvFit(c, d.tit.toUpperCase(), '#px Anton', 84, W - 120); c.fillText(d.tit.toUpperCase(), 60, y + ts * .55);
+    y += ts * .55 + 44; c.fillStyle = '#a8a7a1'; c.font = '600 32px Inter'; c.fillText(d.info, 60, y);
+    y += 92; c.fillStyle = GOLD; c.font = '800 92px Inter'; c.fillText(price, 60, y); var pw = c.measureText(price).width; c.font = '700 38px Inter'; c.fillText('no Pix', 60 + pw + 16, y);
+    if (d.alt) { y += 50; c.fillStyle = '#a8a7a1'; c.font = '600 30px Inter'; c.fillText(d.alt, 60, y); }
+    c.strokeStyle = '#3a3a40'; c.lineWidth = 2; c.beginPath(); c.moveTo(60, H - 96); c.lineTo(W - 60, H - 96); c.stroke();
+    c.fillStyle = GOLD; c.font = '800 30px Inter'; c.fillText('trama-loja.vercel.app', 60, H - 50); c.fillStyle = '#a8a7a1'; c.font = '600 28px Inter'; c.textAlign = 'right'; c.fillText('Entrega em São Félix do Xingu', W - 60, H - 50); c.textAlign = 'left';
+  } else if (DV.model === 'minimal') {
+    c.fillStyle = '#f3efe7'; c.fillRect(0, 0, W, H); var m = 44; dvPhoto(c, m, m, W - m * 2, H - m * 2);
+    dvLogo(c, m + 34, m + 30, 76); dvPill(c, d.selo, W - m - 30, m + 38, 56, INK, GOLD, 'right');
+    var ch = d.alt ? 330 : 290, cy = H - m - 34 - ch, cx = m + 34, cw = W - (m + 34) * 2;
+    c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 40; c.shadowOffsetY = 12; c.fillStyle = 'rgba(255,255,255,.96)'; dvRR(c, cx, cy, cw, ch, 28); c.fill(); c.shadowColor = 'transparent';
+    c.fillStyle = GOLD; c.fillRect(cx + 44, cy + 44, 70, 6);
+    c.fillStyle = INK; var ts2 = dvFit(c, d.tit, '800 #px Inter', 54, cw - 88); c.fillText(d.tit, cx + 44, cy + 66 + ts2);
+    c.fillStyle = '#6b6b70'; c.font = '600 28px Inter'; c.fillText(d.info, cx + 44, cy + 66 + ts2 + 48);
+    c.fillStyle = INK; c.font = '800 78px Inter'; var py2 = cy + ch - (d.alt ? 72 : 42); c.fillText(price, cx + 44, py2); var pw2 = c.measureText(price).width; c.fillStyle = GOLD; c.font = '800 34px Inter'; c.fillText('no Pix', cx + 44 + pw2 + 14, py2);
+    if (d.alt) { c.fillStyle = '#8a8a90'; c.font = '600 27px Inter'; c.fillText(d.alt + '  •  trama-loja.vercel.app', cx + 44, cy + ch - 32); }
+  } else if (DV.model === 'luxo') {
+    dvPhoto(c, 0, 0, W, H); dvGrad(c, 0, 0, W, 260, .8, 0); dvGrad(c, 0, H * .45, W, H * .55, 0, .97);
+    c.strokeStyle = GOLD; c.lineWidth = 3; c.strokeRect(34, 34, W - 68, H - 68); c.lineWidth = 1.5; c.strokeRect(48, 48, W - 96, H - 96);
+    [[34, 34], [W - 34, 34], [34, H - 34], [W - 34, H - 34]].forEach(function(p) { c.fillStyle = GOLD; c.beginPath(); c.arc(p[0], p[1], 9, 0, Math.PI * 2); c.fill(); });
+    c.font = '64px Anton'; var lwid = 88 + 20 + c.measureText('TRAMA').width; dvLogo(c, (W - lwid) / 2, 90, 88);
+    c.textAlign = 'center'; var by = H - 110;
+    c.fillStyle = BONE; c.font = '600 30px Inter'; c.fillText('trama-loja.vercel.app', W / 2, by);
+    if (d.alt) { by -= 58; c.fillStyle = '#cfcac0'; c.font = '600 32px Inter'; c.fillText(d.alt, W / 2, by); }
+    by -= 64; c.fillStyle = GOLD; c.font = '800 34px Inter'; c.fillText('NO PIX', W / 2, by);
+    by -= 52; c.font = '800 104px Inter'; c.fillText(price, W / 2, by);
+    by -= 120; c.fillStyle = '#d8d3c8'; c.font = '600 32px Inter'; c.fillText(d.info, W / 2, by);
+    by -= 60; c.fillStyle = BONE; var ts3 = dvFit(c, d.tit.toUpperCase(), '#px Anton', 92, W - 180); c.fillText(d.tit.toUpperCase(), W / 2, by);
+    by -= ts3 + 30;
+    c.textAlign = 'left'; dvPill(c, d.selo, W / 2, by - 54, 54, GOLD, INK, 'center');
+  } else {
+    dvPhoto(c, 0, 0, W, H); dvGrad(c, 0, H - 420, W, 420, 0, .9);
+    var r = 165, cx2 = W - 70 - r, cy2 = 70 + r + 60;
+    c.save(); c.translate(cx2, cy2); c.rotate(-0.12); c.shadowColor = 'rgba(0,0,0,.35)'; c.shadowBlur = 30; c.fillStyle = GOLD; c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); c.fill(); c.shadowColor = 'transparent';
+    c.strokeStyle = 'rgba(14,14,16,.55)'; c.setLineDash([8, 8]); c.lineWidth = 3; c.beginPath(); c.arc(0, 0, r - 16, 0, Math.PI * 2); c.stroke(); c.setLineDash([]);
+    c.fillStyle = INK; c.textAlign = 'center'; c.font = '700 30px Inter'; c.fillText('POR APENAS', 0, -58); c.font = '800 30px Inter'; c.fillText('R$', -0, -18);
+    var big = dvFmt(d.pix); var bs = dvFit(c, big, '800 #px Inter', 92, r * 1.7); c.fillText(big, 0, 30 + bs * .25); c.font = '800 30px Inter'; c.fillText('NO PIX', 0, 96); c.restore(); c.textAlign = 'left';
+    dvLogo(c, 48, 44, 80); dvPill(c, d.selo, 48, 150, 52, INK, GOLD, 'left');
+    var y4 = H - 70; c.fillStyle = GOLD; c.font = '800 28px Inter'; c.fillText('trama-loja.vercel.app', 60, y4);
+    if (d.alt) { c.fillStyle = '#cfcac0'; c.font = '600 28px Inter'; c.textAlign = 'right'; c.fillText(d.alt, W - 60, y4); c.textAlign = 'left'; }
+    y4 -= 66; c.fillStyle = '#d8d3c8'; c.font = '600 32px Inter'; c.fillText(d.info, 60, y4); y4 -= 30;
+    c.fillStyle = BONE; var ts4 = dvFit(c, d.tit.toUpperCase(), '#px Anton', 96, W - 120); c.fillText(d.tit.toUpperCase(), 60, y4);
+  }
+}
+function dvBlob(cb) {
+  try { document.getElementById('dv-canvas').toBlob(function(b) { cb(b); }, 'image/jpeg', 0.92); }
+  catch (e) { document.getElementById('dv-msg').textContent = 'Essa foto não pode ser exportada. Use "Usar foto do aparelho".'; }
+}
+function dvNome() { return 'trama-' + (document.getElementById('dv-tit').value || 'anuncio').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.jpg'; }
+function dvBaixar() { dvBlob(function(b) { if (!b) return; var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = dvNome(); document.body.appendChild(a); a.click(); a.remove(); setTimeout(function() { URL.revokeObjectURL(a.href); }, 2000); toast('Imagem baixada!'); }); }
+function dvShare() { dvBlob(function(b) { if (!b) return; var file = new File([b], dvNome(), { type: 'image/jpeg' }); if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], text: 'trama-loja.vercel.app' }).catch(function() {}); else dvBaixar(); }); }
 function updOrder(id, status) { dbUpd('orders', id, { status: status }); }
 
 function loadConfig() {
