@@ -272,6 +272,10 @@ a[onclick*="nav('provador')"],#hero .btn[onclick="nav('provador')"]{display:none
 .look-resumo s{color:var(--muted)}
 .look-resumo .lr-total b{color:var(--coral);font-size:1.05rem}
 .look-resumo .lr-eco{justify-content:flex-end;color:#4cd964;font-weight:800;font-size:.8rem}
+.gal-wrap{position:relative}
+.gal-arrow{position:absolute;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:none;background:rgba(14,14,16,.6);color:#fff;font-size:1.7rem;line-height:1;cursor:pointer;z-index:3;display:flex;align-items:center;justify-content:center;padding-bottom:3px}
+.gal-prev{left:.5rem}.gal-next{right:.5rem}
+.gal-count{position:absolute;bottom:.6rem;right:.6rem;background:rgba(14,14,16,.72);color:#fff;font-size:.72rem;font-weight:700;padding:.2rem .55rem;border-radius:99px;z-index:3;pointer-events:none}
 .price-eco{font-size:.72rem;font-weight:800;color:#4cd964;margin-top:.15rem}
 .price-de{font-size:.74rem;color:var(--muted);margin-top:.3rem}
 .price-de s{opacity:.9}
@@ -463,7 +467,7 @@ a[onclick*="nav('provador')"],#hero .btn[onclick="nav('provador')"]{display:none
     <div class="breadcrumb" id="prod-bc"></div>
     <div class="product-layout">
       <div>
-        <div class="gallery-main" id="gallery-main" onclick="openLB()">
+        <div class="gallery-main" id="gallery-main" onclick="if (!window.__gswipe || Date.now() - window.__gswipe > 600) openLB()">
           <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--g400);font-size:3rem">foto</div>
         </div>
         <div style="font-size:.7rem;color:var(--muted);text-align:center;margin-top:.35rem">Toque para ampliar</div>
@@ -1430,6 +1434,7 @@ function renderProdData(p) {
     var s = gsrc(m); var v = isvid(m);
     return '<div class="thumb' + (i === 0 ? ' active' : '') + '" onclick="selThumb(this,\'' + s + '\',' + (v ? 1 : 0) + ')">' + (v ? '<video src="' + s + '#t=0.1" preload="metadata" muted playsinline style="width:100%;height:100%;object-fit:cover"></video>' : '<img src="' + s + '" style="width:100%;height:100%;object-fit:cover"/>') + '</div>';
   }).join('') : '';
+  galSetup();
 
   document.getElementById('prod-color-label').textContent = corNome(prodColor || '');
   document.getElementById('prod-colors').innerHTML = (p.colors || []).map(function(c) {
@@ -1482,6 +1487,26 @@ function setupZoom(el, src) {
   };
 }
 
+function galMove(d) {
+  var th = document.querySelectorAll('#gallery-thumbs .thumb'); if (th.length < 2) return;
+  var i = 0; for (var k = 0; k < th.length; k++) if (th[k].classList.contains('active')) { i = k; break; }
+  th[(i + d + th.length) % th.length].click();
+}
+function galInfo() {
+  var th = document.querySelectorAll('#gallery-thumbs .thumb'), c = document.getElementById('gal-count'); if (!c) return;
+  var i = 0; for (var k = 0; k < th.length; k++) if (th[k].classList.contains('active')) i = k;
+  c.textContent = th.length > 1 ? (i + 1) + ' / ' + th.length : ''; c.style.display = th.length > 1 ? '' : 'none';
+  document.querySelectorAll('.gal-arrow').forEach(function(b) { b.style.display = th.length > 1 ? '' : 'none'; });
+}
+function galSetup() {
+  var m = document.getElementById('gallery-main'); if (!m) return; if (m.dataset.sw) { galInfo(); return; } m.dataset.sw = '1';
+  var wrap = document.createElement('div'); wrap.className = 'gal-wrap'; m.parentNode.insertBefore(wrap, m); wrap.appendChild(m);
+  wrap.insertAdjacentHTML('beforeend', '<button type="button" class="gal-arrow gal-prev" onclick="galMove(-1)" aria-label="Foto anterior">&#8249;</button><button type="button" class="gal-arrow gal-next" onclick="galMove(1)" aria-label="Próxima foto">&#8250;</button><span id="gal-count" class="gal-count"></span>');
+  var x0 = null, y0 = null;
+  m.addEventListener('touchstart', function(e) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  m.addEventListener('touchend', function(e) { if (x0 === null) return; var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { window.__gswipe = Date.now(); galMove(dx < 0 ? 1 : -1); } }, { passive: true });
+  galInfo();
+}
 function selThumb(el, src, v) {
   var all = document.querySelectorAll('.thumb');
   for (var i = 0; i < all.length; i++) all[i].classList.remove('active');
@@ -1495,6 +1520,7 @@ function selThumb(el, src, v) {
     main.innerHTML = '<img src="' + src + '" style="width:100%;height:100%;object-fit:cover"/>';
     setupZoom(main, src);
   }
+  galInfo();
 }
 
 function openLB() {
