@@ -253,7 +253,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 .dv-box{border:1px solid var(--border);border-radius:var(--rad);padding:1rem;background:var(--card)}
 .dv-lb{font-size:.72rem;font-weight:700;display:block;margin-bottom:.2rem}
 .dv-g2{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.dv-models{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+.dv-models{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:.4rem}
 .dv-model{border:2px solid var(--border);border-radius:10px;padding:.45rem .3rem;font-size:.7rem;font-weight:800;text-align:center;cursor:pointer;background:transparent;color:var(--fg)}
 .dv-model.on{border-color:var(--coral);color:var(--coral)}
 .dv-thumbs{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:.3rem}
@@ -973,10 +973,22 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
             <div class="dv-g2" style="margin-top:.5rem">
               <div><label class="dv-lb">Tamanho (2ª peça)</label><input class="field" id="dv-tam2" oninput="dvDraw()"/></div>
               <div><label class="dv-lb">Cor (2ª peça)</label><input class="field" id="dv-cor2" oninput="dvDraw()"/></div>
+              <div><label class="dv-lb">Pix só da 1ª peça</label><input class="field" id="dv-p1" inputmode="decimal" oninput="dvDraw()"/></div>
+              <div><label class="dv-lb">Pix só da 2ª peça</label><input class="field" id="dv-p2" inputmode="decimal" oninput="dvDraw()"/></div>
             </div>
           </div>
           <label class="dv-lb" style="margin-top:.8rem">Modelo</label>
           <div class="dv-models" id="dv-models"></div>
+          <div id="dv-vest" style="display:none;margin-top:.7rem;padding:.7rem;border:1px dashed var(--coral);border-radius:10px">
+            <div style="font-size:.75rem;font-weight:800;color:var(--coral);margin-bottom:.3rem">Etiquetas na foto (modelo Vestido)</div>
+            <div style="font-size:.7rem;color:var(--muted)">Use uma foto da pessoa vestindo o look. Para o conjunto, escolha "Look (2 peças)".</div>
+            <div class="dv-g2" style="margin-top:.4rem">
+              <div><div style="font-size:.7rem;color:var(--muted)">Altura etiqueta de cima</div><input type="range" class="dv-range" id="dv-y1" min="0.12" max="0.6" step="0.01" value="0.3" oninput="dvDraw()"/></div>
+              <div><div style="font-size:.7rem;color:var(--muted)">Altura etiqueta de baixo</div><input type="range" class="dv-range" id="dv-y2" min="0.3" max="0.75" step="0.01" value="0.56" oninput="dvDraw()"/></div>
+              <div><div style="font-size:.7rem;color:var(--muted)">Ponto na roupa (esq./dir.)</div><input type="range" class="dv-range" id="dv-cx" min="0.15" max="0.85" step="0.01" value="0.45" oninput="dvDraw()"/></div>
+              <div><div style="font-size:.7rem;color:var(--muted)">Lado das etiquetas</div><select class="field" id="dv-lado" onchange="dvDraw()" style="padding:.35rem .5rem"><option value="d">Direita</option><option value="e">Esquerda</option></select></div>
+            </div>
+          </div>
           <label class="dv-lb" style="margin-top:.7rem">Formato</label>
           <select class="field" id="dv-fmt" onchange="dvDraw()"><option value="post">Post / WhatsApp (4:5)</option><option value="story">Status / Story (9:16)</option><option value="quad">Quadrado (1:1)</option></select>
           <div style="margin-top:.7rem"><label class="dv-lb">Título</label><input class="field" id="dv-tit" oninput="dvDraw()"/></div>
@@ -2106,7 +2118,7 @@ function cxVendaPedido(o) {
   });
 }
 var DV = { img: null, img2: null, logo: null, model: 'classico', ready: false, look: false, sep: 0 };
-var DV_MODELS = [['classico', 'Clássico'], ['minimal', 'Minimal'], ['luxo', 'Luxo'], ['etiqueta', 'Etiqueta']];
+var DV_MODELS = [['classico', 'Clássico'], ['minimal', 'Minimal'], ['luxo', 'Luxo'], ['etiqueta', 'Etiqueta'], ['vestido', 'Vestido']];
 function dvInit() {
   var s = document.getElementById('dv-prod'); if (!s) return;
   if (!DV.ready) {
@@ -2150,6 +2162,8 @@ function dvLookPrecos() {
   var p1 = dvP(document.getElementById('dv-prod').value), p2 = dvP(document.getElementById('dv-prod2').value); if (!p1 || !p2) return;
   var sep = Math.round((+p1.price + +p2.price) * (1 - PIX_DESC) * 100) / 100, combo = Math.floor(sep / 5) * 5 - 0.1; if (combo < sep * 0.9) combo = sep;
   DV.sep = sep;
+  document.getElementById('dv-p1').value = dvFmt(Math.round(p1.price * (1 - PIX_DESC) * 100) / 100);
+  document.getElementById('dv-p2').value = dvFmt(Math.round(p2.price * (1 - PIX_DESC) * 100) / 100);
   document.getElementById('dv-tit').value = 'Look Completo';
   document.getElementById('dv-pix').value = dvFmt(combo);
   document.getElementById('dv-pre').value = dvFmt(+p1.price + +p2.price);
@@ -2157,7 +2171,7 @@ function dvLookPrecos() {
   document.getElementById('dv-det').value = '';
   dvDraw();
 }
-function dvModel(m) { DV.model = m; document.querySelectorAll('.dv-model').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-m') === m); }); dvDraw(); }
+function dvModel(m) { DV.model = m; var vv = document.getElementById('dv-vest'); if (vv) vv.style.display = m === 'vestido' ? '' : 'none'; document.querySelectorAll('.dv-model').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-m') === m); }); dvDraw(); }
 function dvNum(v) { v = String(v || '').replace(/[^\d,.]/g, ''); if (v.indexOf(',') > -1) v = v.replace(/\./g, '').replace(',', '.'); return parseFloat(v) || 0; }
 function dvFmt(n) { return n.toFixed(2).replace('.', ','); }
 function dvProd() {
@@ -2195,7 +2209,7 @@ function dvPhoto(c, x, y, w, h) {
   var im = DV.img; if (!im) { c.fillStyle = '#55555c'; c.font = '600 36px Inter'; c.textAlign = 'center'; c.fillText('Escolha uma foto', x + w / 2, y + h / 2); c.textAlign = 'left'; return; }
   var z = +document.getElementById('dv-zoom').value, px = +document.getElementById('dv-px').value, py = +document.getElementById('dv-py').value;
   var cover = function(im, x, y, w, h) { var s = Math.max(w / im.width, h / im.height) * z, dw = im.width * s, dh = im.height * s; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(im, x + (w - dw) * px, y + (h - dh) * py, dw, dh); c.restore(); };
-  if (DV.look && DV.img2) { var hw = Math.round(w / 2); cover(im, x, y, hw, h); cover(DV.img2, x + hw, y, w - hw, h); c.fillStyle = '#c9a45c'; c.fillRect(x + hw - 3, y, 6, h); }
+  if (DV.look && DV.img2 && DV.model !== 'vestido') { var hw = Math.round(w / 2); cover(im, x, y, hw, h); cover(DV.img2, x + hw, y, w - hw, h); c.fillStyle = '#c9a45c'; c.fillRect(x + hw - 3, y, 6, h); }
   else cover(im, x, y, w, h);
 }
 function dvGrad(c, x, y, w, h, a0, a1) { var g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(14,14,16,' + a0 + ')'); g.addColorStop(1, 'rgba(14,14,16,' + a1 + ')'); c.fillStyle = g; c.fillRect(x, y, w, h); }
@@ -2214,7 +2228,9 @@ function dvData() {
   if (DV.look) {
     var p1 = dvP(g('dv-prod')), p2 = dvP(g('dv-prod2')), t2 = g('dv-tam2'), c2 = g('dv-cor2');
     var a = (p1 ? dvCurto(p1.name) : 'Peça 1') + (cor ? ' ' + cor : '') + (tam ? ' ' + tam : ''), b2 = (p2 ? dvCurto(p2.name) : 'Peça 2') + (c2 ? ' ' + c2 : '') + (t2 ? ' ' + t2 : '');
-    return { tit: g('dv-tit') || 'Look Completo', info: a + '  +  ' + b2, pix: pix, pre: pre, selo: g('dv-selo'), alt: DV.sep > pix + 0.004 ? 'Separadas: R$ ' + dvFmt(DV.sep) + '  •  economize R$ ' + dvFmt(DV.sep - pix) : '' };
+    var q1 = dvNum(g('dv-p1')), q2 = dvNum(g('dv-p2')); if (q1 && q2) DV.sep = Math.round((q1 + q2) * 100) / 100;
+    var top1 = p1 && /calca|bermuda|short/.test(p1.category || ''), it1 = { nome: a, preco: q1, pos: top1 ? 2 : 1 }, it2 = { nome: b2, preco: q2, pos: top1 ? 1 : 2 };
+    return { look: true, itens: [it1, it2], tit: g('dv-tit') || 'Look Completo', info: a + '  +  ' + b2, pix: pix, pre: pre, selo: g('dv-selo'), alt: DV.sep > pix + 0.004 ? 'Separadas: R$ ' + dvFmt(DV.sep) + '  •  economize R$ ' + dvFmt(DV.sep - pix) : '' };
   }
   return { tit: g('dv-tit') || 'Produto', info: info, pix: pix, pre: pre, selo: g('dv-selo'), alt: pre > pix ? 'ou R$ ' + dvFmt(pre) + ' na entrega' : '' };
 }
@@ -2258,6 +2274,30 @@ function dvDraw() {
     by -= 60; c.fillStyle = BONE; var ts3 = dvFit(c, d.tit.toUpperCase(), '#px Anton', 92, W - 180); c.fillText(d.tit.toUpperCase(), W / 2, by);
     by -= ts3 + 30;
     c.textAlign = 'left'; dvPill(c, d.selo, W / 2, by - 54, 54, GOLD, INK, 'center');
+  } else if (DV.model === 'vestido') {
+    dvPhoto(c, 0, 0, W, H); dvGrad(c, 0, 0, W, 220, .75, 0); var bh = d.alt ? 430 : 380; dvGrad(c, 0, H - bh - 160, W, bh + 160, 0, .96);
+    dvLogo(c, 48, 44, 84); dvPill(c, d.selo, W - 48, 56, 56, GOLD, INK, 'right');
+    var lado = document.getElementById('dv-lado').value, cxp = +document.getElementById('dv-cx').value * W;
+    var tags = d.look ? d.itens : [{ nome: d.tit + (d.info ? '  •  ' + d.info : ''), preco: d.pix, pos: 1 }];
+    tags.forEach(function(t) {
+      var ty = +document.getElementById(t.pos === 1 ? 'dv-y1' : 'dv-y2').value * H;
+      var nome = t.nome; c.font = '700 26px Inter'; var nw = Math.min(c.measureText(nome).width, 430); var pr = 'R$ ' + dvFmt(t.preco || 0);
+      c.font = '800 46px Inter'; var pw3 = c.measureText(pr).width; c.font = '700 22px Inter'; var pw4 = c.measureText(' no Pix').width;
+      var tw = Math.max(nw, pw3 + pw4) + 52, th = 118, tx = lado === 'd' ? W - 50 - tw : 50, tyy = ty - th / 2;
+      var ex = lado === 'd' ? tx : tx + tw;
+      c.strokeStyle = 'rgba(246,244,239,.9)'; c.lineWidth = 3; c.beginPath(); c.moveTo(cxp, ty); c.lineTo(ex, ty); c.stroke();
+      c.fillStyle = '#fff'; c.beginPath(); c.arc(cxp, ty, 13, 0, Math.PI * 2); c.fill(); c.fillStyle = GOLD; c.beginPath(); c.arc(cxp, ty, 8, 0, Math.PI * 2); c.fill();
+      c.shadowColor = 'rgba(0,0,0,.4)'; c.shadowBlur = 24; c.fillStyle = 'rgba(14,14,16,.86)'; dvRR(c, tx, tyy, tw, th, 18); c.fill(); c.shadowColor = 'transparent';
+      c.fillStyle = GOLD; dvRR(c, lado === 'd' ? tx : tx + tw - 8, tyy, 8, th, 4); c.fill();
+      c.fillStyle = BONE; dvFit(c, nome, '700 #px Inter', 26, 430); c.fillText(nome, tx + 26, tyy + 42);
+      c.fillStyle = GOLD; c.font = '800 46px Inter'; c.fillText(pr, tx + 26, tyy + 94); c.font = '700 22px Inter'; c.fillText(' no Pix', tx + 26 + pw3, tyy + 94);
+    });
+    var yb = H - 66; c.textAlign = 'left';
+    c.fillStyle = GOLD; c.font = '800 28px Inter'; c.fillText('trama-loja.vercel.app', 60, yb); c.fillStyle = '#a8a7a1'; c.font = '600 26px Inter'; c.textAlign = 'right'; c.fillText('Entrega em São Félix', W - 60, yb); c.textAlign = 'left';
+    if (d.alt) { yb -= 58; c.fillStyle = '#cfcac0'; dvFit(c, d.alt, '600 #px Inter', 30, W - 120); c.fillText(d.alt, 60, yb); }
+    yb -= 70; c.fillStyle = GOLD; c.font = '800 96px Inter'; var bp = 'R$ ' + dvFmt(d.pix); c.fillText(bp, 60, yb); var bpw = c.measureText(bp).width; c.font = '700 36px Inter'; c.fillText('no Pix', 60 + bpw + 16, yb);
+    yb -= 112; c.fillStyle = BONE; dvFit(c, d.tit.toUpperCase(), '#px Anton', 80, W - 120); c.fillText(d.tit.toUpperCase(), 60, yb);
+    if (d.look) { yb -= 92; dvPill(c, 'Conjunto em promoção', 60, yb, 46, GOLD, INK, 'left'); }
   } else {
     dvPhoto(c, 0, 0, W, H); dvGrad(c, 0, H - 420, W, 420, 0, .9);
     var r = 165, cx2 = W - 70 - r, cy2 = 70 + r + 60;
