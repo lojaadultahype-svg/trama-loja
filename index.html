@@ -225,6 +225,28 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 .tag{display:inline-flex;align-items:center;border-radius:var(--rad-full);border:2px solid var(--border);padding:.3rem .7rem;font-size:.75rem;font-weight:700;cursor:pointer;background:transparent;color:var(--fg);touch-action:manipulation;min-height:2.2rem}
 .tag.active{background:var(--ink);color:var(--bone);border-color:transparent}
 .dark .tag.active{background:var(--lime);color:var(--ink)}
+/* ===== Visual v2: topo compacto, categorias, selos e preço Pix ===== */
+@media(max-width:1023px){#hero{padding:1.1rem 0 .9rem}#hero .display-xl{font-size:2.35rem}#hero p{font-size:.84rem;margin-top:.55rem;line-height:1.5}#hero .hero-img-box{display:none}#hero .btn{padding:.6rem 1.1rem;font-size:.72rem}#hero .hero-grid{gap:1rem}}
+#home-cats{display:none}
+.cat-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:.6rem;margin-bottom:1.25rem}
+@media(min-width:768px){.cat-tiles{grid-template-columns:repeat(4,1fr);gap:1rem}}
+.cat-tile{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;cursor:pointer;background:#222229;border:1px solid rgba(201,164,92,.35);transition:transform .2s}
+.cat-tile:hover{transform:translateY(-2px)}
+.cat-tile img{width:100%;height:100%;object-fit:cover;filter:brightness(.55)}
+.cat-tile div{position:absolute;left:.8rem;right:.8rem;bottom:.6rem;color:#fff}
+.cat-tile b{display:block;font-family:'Anton',sans-serif;font-size:1.45rem;font-weight:400;text-transform:uppercase;letter-spacing:.02em;line-height:1}
+.cat-tile small{display:block;font-size:.68rem;font-weight:700;color:var(--coral);margin-top:.2rem}
+.cat-row{margin-bottom:2.5rem}
+.cat-row-head{display:flex;align-items:flex-end;justify-content:space-between;gap:1rem;margin-bottom:1rem}
+.ver-todas{font-size:.78rem;font-weight:800;color:var(--coral);text-decoration:none;white-space:nowrap}
+.badges{flex-direction:row;flex-wrap:wrap;gap:.3rem}
+.badge-tag{padding:.2rem .5rem;font-size:.56rem;letter-spacing:.03em}
+.badge-enc{background:rgba(14,14,16,.78);color:var(--coral);border:1px solid rgba(201,164,92,.6);backdrop-filter:blur(4px)}
+.price-pix-main{font-size:1.08rem;font-weight:800;color:var(--coral);margin-top:.3rem;line-height:1.2}
+.price-pix-main small{font-size:.7rem;font-weight:700}
+.price-alt{font-size:.72rem;color:var(--muted);margin-top:.1rem}
+.price-alt s{margin-left:.25rem;opacity:.8}
+#wa-btn{width:2.9rem;height:2.9rem;bottom:1rem;right:1rem}
 </style>
 <link rel="icon" type="image/jpeg" href="WhatsApp%20Image%202026-11-12%20at%2023.48.07.jpeg"/>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"ClothingStore","name":"TRAMA Luxury","url":"https://trama-loja.vercel.app/","image":"https://trama-loja.vercel.app/WhatsApp%20Image%202026-11-12%20at%2023.48.07.jpeg","telephone":"+55-94-98155-2665","areaServed":"São Félix do Xingu","address":{"@type":"PostalAddress","addressLocality":"São Félix do Xingu","addressRegion":"PA","addressCountry":"BR"}}</script>
@@ -331,6 +353,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
     </div>
   </section>
   <div class="wrap" style="padding-top:1.25rem;padding-bottom:1rem">
+    <div class="cat-tiles" id="home-cattiles"></div>
     <div class="perks">
       <div class="perk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg>Entrega na cidade</div>
       <div class="perk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3l5 4-3 3-2-1v12H8V9L6 10 3 7l5-4c1 1.5 2.3 2 4 2s3-.5 4-2z"/></svg>Prove em casa</div>
@@ -338,6 +361,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
       <div class="perk"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 21l2.1-5.4A8.5 8.5 0 1 1 21 11.5z"/></svg>Resposta rápida</div>
     </div>
     <div class="chips" id="home-cats"></div>
+    <div id="home-catrows"></div>
     <div class="eyebrow" id="home-prods" style="margin-bottom:.5rem;scroll-margin-top:5rem">Destaques</div>
     <h2 class="font-display display-md" style="margin-bottom:1.5rem">Escolha a sua</h2>
     <div class="grid4" id="home-bestsellers"><div class="loading"><div class="spinner"></div></div></div>
@@ -1075,13 +1099,13 @@ function cardHTML(p) {
   var d = disc(p.price, p.old_price || p.oldPrice);
   var ma = p.media || [];
   var mh = ma.length > 0 ? mel(ma[0]) + (isvid(ma[0]) ? PLAY_IC : '') : '<div class="product-img-placeholder">foto</div>';
-  var bgs = (d > 0 ? '<span class="badge-tag badge-promo">-' + d + '%</span>' : '') + ((p.tags || []).indexOf('novo') > -1 ? '<span class="badge-tag badge-novo">Novo</span>' : '') + ((p.sizes || []).length && (p.sizes || []).every(function(z) { return (p.sold_out || []).indexOf(z) > -1; }) ? '<span class="badge-tag badge-esgotado">Esgotado</span>' : '') + (p.encomenda ? '<span class="badge-tag badge-novo">Encomenda</span>' : '');
+  var bgs = (d >= 15 ? '<span class="badge-tag badge-promo">-' + d + '%</span>' : '') + ((p.sizes || []).length && (p.sizes || []).every(function(z) { return (p.sold_out || []).indexOf(z) > -1; }) ? '<span class="badge-tag badge-esgotado">Esgotado</span>' : '') + (p.encomenda ? '<span class="badge-tag badge-enc">Encomenda</span>' : '');
   return '<div class="product-card">' +
     '<div class="product-image" onclick="nav(\'product\',\'' + p.id + '\')">' + mh + '<div class="badges">' + bgs + '</div></div>' +
     '<div class="product-info" onclick="nav(\'product\',\'' + p.id + '\')">' +
     '<div class="product-name">' + p.name + '</div>' + (p.tecido || p.modelagem ? '<div style="font-size:.72rem;color:var(--muted);margin-top:.1rem">' + [p.tecido, p.modelagem].filter(Boolean).join(' · ') + '</div>' : '') +
-    '<div class="product-prices"><span class="price-current">' + brl(p.price) + '</span>' + (p.old_price || p.oldPrice ? '<span class="price-old">' + brl(p.old_price || p.oldPrice) + '</span>' : '') + '</div>' +
-    '<div class="price-pix">' + brl(p.price * (1 - PIX_DESC)) + ' no Pix</div>' +
+    '<div class="price-pix-main">' + brl(p.price * (1 - PIX_DESC)) + ' <small>no Pix</small></div>' +
+    '<div class="price-alt">ou ' + brl(p.price) + ' na entrega' + (p.old_price || p.oldPrice ? '<s>' + brl(p.old_price || p.oldPrice) + '</s>' : '') + '</div>' +
     '</div></div>';
 }
 
@@ -1097,7 +1121,7 @@ function updateCats() {
   });
 }
 var FIRST_CAT = 'camisetas';
-function goShop() { nav('home'); setTimeout(function() { var e = document.getElementById('home-prods'); if (e) e.scrollIntoView({ behavior: 'smooth' }); }, 50); }
+function goShop() { nav('home'); setTimeout(function() { var e = document.getElementById('home-cattiles'); if (e) e.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 80); }
 // Carrossel do banner: troca de produto a cada 4 segundos (pausa ao tocar)
 var heroTimer = null, heroIdx = 0;
 function heroCarousel(tops) {
@@ -1125,6 +1149,25 @@ function jeansFiltro(m, btn) {
   var l = m ? JEANS.filter(function(p) { return (p.modelagem || (p.category === 'bermudas' ? 'Bermuda' : '')) === m; }) : JEANS;
   document.getElementById('home-jeans').innerHTML = l.map(cardHTML).join('');
 }
+function homeCatsV2() {
+  if (typeof PRODS === 'undefined' || PRODS === DEF || !PRODS.length) return;
+  var fem = function(p) { return /feminin/i.test(p.name) ? 1 : 0; };
+  var cats = Object.keys(CATS).filter(function(c) { return c !== 'combos' && PRODS.some(function(p) { return p.category === c; }); });
+  var tiles = document.getElementById('home-cattiles');
+  if (tiles) tiles.innerHTML = cats.map(function(c) {
+    var l = PRODS.filter(function(p) { return p.category === c; }).sort(function(a, b) { return fem(a) - fem(b); });
+    var ph = null; l.some(function(p) { var m = (p.media || []).filter(function(x) { return !isvid(x); })[0]; if (m) { ph = gsrc(m); return true; } return false; });
+    return '<div class="cat-tile" onclick="nav(\'cat\',\'' + c + '\')">' + (ph ? '<img src="' + ph + '" alt="" loading="lazy"/>' : '') + '<div><b>' + CATS[c] + '</b><small>' + l.length + ' modelo' + (l.length === 1 ? '' : 's') + ' · ver todos →</small></div></div>';
+  }).join('');
+  var rows = document.getElementById('home-catrows');
+  if (rows) rows.innerHTML = cats.map(function(c) {
+    var l = PRODS.filter(function(p) { return p.category === c; }).sort(function(a, b) { return fem(a) - fem(b); });
+    return '<section class="cat-row"><div class="cat-row-head"><h2 class="font-display display-md">' + CATS[c] + '</h2><a href="#" class="ver-todas" onclick="nav(\'cat\',\'' + c + '\');return false">Ver todas (' + l.length + ') →</a></div><div class="grid4">' + l.slice(0, 4).map(cardHTML).join('') + '</div></section>';
+  }).join('');
+  ['home-prods', 'home-bestsellers', 'home-jeans-wrap', 'home-news'].forEach(function(id) { var e = document.getElementById(id); if (e) e.style.display = 'none'; });
+  var hp = document.getElementById('home-prods'); if (hp && hp.nextElementSibling) hp.nextElementSibling.style.display = 'none';
+  var hn = document.getElementById('home-news'); if (hn) { var a = hn.previousElementSibling, b = a && a.previousElementSibling; if (a) a.style.display = 'none'; if (b && !b.id) b.style.display = 'none'; }
+}
 function renderHome() {
   updateCats();
   document.getElementById('home-bestsellers').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
@@ -1149,6 +1192,7 @@ function renderHome() {
     document.getElementById('home-jeans-chips').innerHTML = mods.length > 1 ? ['Todos'].concat(mods).map(function(m, i) { return '<button class="tag' + (i === 0 ? ' active' : '') + '" onclick="jeansFiltro(' + (i === 0 ? 'null' : '\'' + m + '\'') + ',this)">' + m + '</button>'; }).join('') : '';
     jeansFiltro(null);
     var hnT = hn.previousElementSibling, hnE = hnT && hnT.previousElementSibling; [hnT, hnE].forEach(function(e) { if (e) e.style.display = news.length ? '' : 'none'; });
+    homeCatsV2();
   });
 }
 
@@ -2403,7 +2447,7 @@ renderHome();
     'Mais vendido': 'Más vendido', 'Promocao': 'Oferta', 'Promoção': 'Oferta',
     'Entrega na cidade': 'Entrega en la ciudad', 'Prove em casa': 'Prueba en casa', '10% off no Pix': '10% off con Pix', 'Resposta rápida': 'Respuesta rápida',
     'Destaques': 'Destacados', 'Escolha a sua': 'Elige la tuya', 'Linha jeans': 'Línea jeans', 'Todos os jeans': 'Todos los jeans',
-    'Novidades': 'Novedades', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
+    'Novidades': 'Novedades', 'no Pix': 'con Pix', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
     'Toque para ampliar': 'Toca para ampliar', 'Cor:': 'Color:', 'Tamanho - toque para selecionar:': 'Talla - toca para elegir:', 'Qtd': 'Cant.',
     'Adicionar a sacola': 'Agregar a la bolsa', 'Adicionar à sacola': 'Agregar a la bolsa', 'Confirmar pedido agora': 'Confirmar pedido ahora', 'Quero provar em casa': 'Quiero probar en casa',
     'Levamos as peças até você em São Félix do Xingu. Você prova e paga só o que ficar.': 'Llevamos las prendas hasta ti en São Félix do Xingu. Te las pruebas y pagas solo lo que te quedes.',
@@ -2449,7 +2493,7 @@ renderHome();
     'Seu nome': 'Tu nombre', 'seu@email.com': 'tu@email.com', 'Seu bairro': 'Tu barrio', 'Rua, número, referência...': 'Calle, número, referencia...'
   };
   var F = [
-    [/ no Pix\b/g, ' con Pix'], [/\bpeças\b/g, 'prendas'], [/\bpeça\b/g, 'prenda'],
+    [/ no Pix\b/g, ' con Pix'], [/^ou (.+) na entrega$/, 'o $1 al recibir'], [/\bpeças\b/g, 'prendas'], [/\bpeça\b/g, 'prenda'],
     [/Pedido em /g, 'Pedido el '], [/[Cc]hega em /g, 'Llega el '],
     [/Calça Jeans/g, 'Pantalón Jeans'], [/Calça jeans/g, 'Pantalón jeans'], [/Calça/g, 'Pantalón'], [/Boné/g, 'Gorra'],
     [/Adicionado à sacola/g, 'Agregado a la bolsa'], [/Adicionado/g, 'Agregado'], [/esgotado/g, 'agotado'],
