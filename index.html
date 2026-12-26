@@ -1261,13 +1261,18 @@ function cardHTML(p) {
 // Fotos passando sozinhas nos cards com 2+ imagens
 setInterval(function() {
   if (document.hidden) return;
+  var agora = Date.now();
   document.querySelectorAll('.product-image').forEach(function(box) {
     var sl = box.querySelectorAll('.card-slide'); if (sl.length < 2) return;
+    var prox = +box.dataset.prox || 0;
+    if (!prox) { box.dataset.prox = agora + 1500 + Math.random() * 3500; return; }
+    if (agora < prox) return;
+    box.dataset.prox = agora + 2200 + Math.random() * 3300;
     var i = 0; for (var k = 0; k < sl.length; k++) if (sl[k].classList.contains('on')) { i = k; break; }
     var n = (i + 1) % sl.length; sl[i].classList.remove('on'); sl[n].classList.add('on');
     var dt = box.querySelectorAll('.card-dots i'); if (dt[i]) dt[i].classList.remove('on'); if (dt[n]) dt[n].classList.add('on');
   });
-}, 2600);
+}, 250);
 // Mostra so as categorias que tem produtos (menu, rodape e botoes da pagina inicial)
 function updateCats() {
   dbGet('products', 'select=category').then(function(r) {
