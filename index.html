@@ -245,6 +245,9 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 .media-ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:2px;padding:3px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
 .media-ctrl button{border:none;background:rgba(14,14,16,.85);color:#c9a45c;font-size:.7rem;font-weight:800;border-radius:6px;padding:.3rem .45rem;cursor:pointer;touch-action:manipulation;min-width:28px}
 .media-ctrl .mc-capa{flex:1;font-size:.62rem}
+/* Provador so na pagina do produto; atalhos escondidos */
+a[onclick*="nav('provador')"],#hero .btn[onclick="nav('provador')"]{display:none!important}
+@media(max-width:767px){.perks{display:none}}
 .info-grid{display:grid;gap:.75rem}
 @media(min-width:768px){.info-grid{grid-template-columns:repeat(3,1fr)}}
 .info-card{border:1px solid var(--border);border-radius:14px;padding:1rem;background:var(--card)}
@@ -295,13 +298,13 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
     <span class="marquee-item">ENTREGA E RETIRADA EM SÃO FÉLIX DO XINGU &nbsp;✦&nbsp;</span>
     <span class="marquee-item">10% OFF NO PIX &nbsp;✦&nbsp;</span>
     <span class="marquee-item">RESPONDEMOS RÁPIDO NO WHATSAPP &nbsp;✦&nbsp;</span>
-    <span class="marquee-item">PROVADOR VIRTUAL DISPONÍVEL &nbsp;✦&nbsp;</span>
+    <span class="marquee-item">ENTREGA POR R$ 5 NA CIDADE &nbsp;✦&nbsp;</span>
     <span class="marquee-item">PROVE EM CASA SEM COMPROMISSO &nbsp;✦&nbsp;</span>
     <span class="marquee-item">COMPRE PELO SITE E CONFIRME NO WHATSAPP &nbsp;✦&nbsp;</span>
     <span class="marquee-item">ENTREGA E RETIRADA EM SÃO FÉLIX DO XINGU &nbsp;✦&nbsp;</span>
     <span class="marquee-item">10% OFF NO PIX &nbsp;✦&nbsp;</span>
     <span class="marquee-item">RESPONDEMOS RÁPIDO NO WHATSAPP &nbsp;✦&nbsp;</span>
-    <span class="marquee-item">PROVADOR VIRTUAL DISPONÍVEL &nbsp;✦&nbsp;</span>
+    <span class="marquee-item">ENTREGA POR R$ 5 NA CIDADE &nbsp;✦&nbsp;</span>
     <span class="marquee-item">PROVE EM CASA SEM COMPROMISSO &nbsp;✦&nbsp;</span>
   </div>
 </div>
@@ -412,7 +415,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
       <div class="eyebrow" style="margin-bottom:.5rem">Sobre a TRAMA</div>
       <h2 class="font-display display-md" style="margin-bottom:1rem">Como funciona</h2>
       <div class="info-grid">
-        <div class="info-card"><b>1. Escolha no site</b><p>Veja as peças, os preços e descubra seu tamanho no Provador Virtual.</p></div>
+        <div class="info-card"><b>1. Escolha no site</b><p>Veja as peças, os preços e descubra seu tamanho direto na página de cada peça.</p></div>
         <div class="info-card"><b>2. Confirme no WhatsApp</b><p>O pedido chega pra gente na hora. Sem cadastro e sem complicação.</p></div>
         <div class="info-card"><b>3. Receba em casa</b><p>Entrega em São Félix do Xingu por R$ 5,00, ou retire com a gente sem custo.</p></div>
       </div>
@@ -2830,7 +2833,7 @@ renderHome();
     'ENTREGA E RETIRADA EM SÃO FÉLIX DO XINGU': 'ENTREGA Y RETIRO EN SÃO FÉLIX DO XINGU',
     '10% OFF NO PIX': '10% OFF CON PIX',
     'RESPONDEMOS RÁPIDO NO WHATSAPP': 'RESPONDEMOS RÁPIDO POR WHATSAPP',
-    'PROVADOR VIRTUAL DISPONÍVEL': 'PROBADOR VIRTUAL DISPONIBLE',
+    'ENTREGA POR R$ 5 NA CIDADE': 'ENVÍO POR R$ 5 EN LA CIUDAD',
     'PROVE EM CASA SEM COMPROMISSO': 'PRUEBA EN CASA SIN COMPROMISO',
     'Moletons': 'Sudaderas', 'Calças': 'Pantalones', 'Calças': 'Pantalones',
     'Jaquetas': 'Chaquetas', 'Acessórios': 'Accesorios', 'Acessórios': 'Accesorios', 'Provador Virtual': 'Probador Virtual',
@@ -2841,7 +2844,7 @@ renderHome();
     'Mais vendido': 'Más vendido', 'Promocao': 'Oferta', 'Promoção': 'Oferta',
     'Entrega na cidade': 'Entrega en la ciudad', 'Prove em casa': 'Prueba en casa', '10% off no Pix': '10% off con Pix', 'Resposta rápida': 'Respuesta rápida',
     'Destaques': 'Destacados', 'Escolha a sua': 'Elige la tuya', 'Linha jeans': 'Línea jeans', 'Todos os jeans': 'Todos los jeans',
-    'Novidades': 'Novedades', 'no Pix': 'con Pix', 'Moda masculina': 'Moda masculina', 'na sua porta.': 'en tu puerta.', 'Loja online • São Félix do Xingu - PA': 'Tienda online • São Félix do Xingu - PA', 'Disponível hoje': 'Disponible hoy', 'Pronta entrega • entrega hoje ou amanhã': 'Entrega inmediata • hoy o mañana', 'Sobre a TRAMA': 'Sobre TRAMA', 'Como funciona': 'Cómo funciona', '1. Escolha no site': '1. Elige en la web', 'Veja as peças, os preços e descubra seu tamanho no Provador Virtual.': 'Mira las prendas, los precios y descubre tu talla en el Probador Virtual.', '2. Confirme no WhatsApp': '2. Confirma por WhatsApp', 'O pedido chega pra gente na hora. Sem cadastro e sem complicação.': 'El pedido nos llega al instante. Sin registro y sin complicaciones.', '3. Receba em casa': '3. Recíbelo en casa', 'Entrega em São Félix do Xingu por R$ 5,00, ou retire com a gente sem custo.': 'Entrega en São Félix do Xingu por R$ 5,00, o retíralo con nosotros sin costo.', 'Entrega': 'Entrega', 'Pronta entrega: hoje ou amanhã. Encomenda: chega em até 6 dias, e avisamos assim que chegar.': 'Entrega inmediata: hoy o mañana. Por encargo: llega en hasta 6 días y te avisamos cuando llegue.', '10% de desconto no Pix, ou pague quando receber.': '10% de descuento con Pix, o paga cuando lo recibas.', 'Trocas': 'Cambios', 'Não serviu? Trocamos o tamanho em até 7 dias, com a peça sem uso e com etiqueta. É só chamar no WhatsApp.': '¿No te quedó? Cambiamos la talla en hasta 7 días, con la prenda sin uso y con etiqueta. Solo escríbenos por WhatsApp.', 'Quem somos': 'Quiénes somos', 'A TRAMA é uma loja online daqui de São Félix do Xingu. Atendimento pessoal pelo WhatsApp, do pedido até a entrega na sua casa.': 'TRAMA es una tienda online de São Félix do Xingu. Atención personal por WhatsApp, desde el pedido hasta la entrega en tu casa.', 'Disponível': 'Disponible', 'Looks': 'Looks', 'Looks montados': 'Looks armados', 'Peças deste look': 'Prendas de este look', '✓ Disponível – pronta entrega': '✓ Disponible – entrega inmediata', 'Entrega hoje ou amanhã em São Félix do Xingu.': 'Entrega hoy o mañana en São Félix do Xingu.', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
+    'Novidades': 'Novedades', 'no Pix': 'con Pix', 'Moda masculina': 'Moda masculina', 'na sua porta.': 'en tu puerta.', 'Loja online • São Félix do Xingu - PA': 'Tienda online • São Félix do Xingu - PA', 'Disponível hoje': 'Disponible hoy', 'Pronta entrega • entrega hoje ou amanhã': 'Entrega inmediata • hoy o mañana', 'Sobre a TRAMA': 'Sobre TRAMA', 'Como funciona': 'Cómo funciona', '1. Escolha no site': '1. Elige en la web', 'Veja as peças, os preços e descubra seu tamanho direto na página de cada peça.': 'Mira las prendas, los precios y descubre tu talla en la página de cada prenda.', '2. Confirme no WhatsApp': '2. Confirma por WhatsApp', 'O pedido chega pra gente na hora. Sem cadastro e sem complicação.': 'El pedido nos llega al instante. Sin registro y sin complicaciones.', '3. Receba em casa': '3. Recíbelo en casa', 'Entrega em São Félix do Xingu por R$ 5,00, ou retire com a gente sem custo.': 'Entrega en São Félix do Xingu por R$ 5,00, o retíralo con nosotros sin costo.', 'Entrega': 'Entrega', 'Pronta entrega: hoje ou amanhã. Encomenda: chega em até 6 dias, e avisamos assim que chegar.': 'Entrega inmediata: hoy o mañana. Por encargo: llega en hasta 6 días y te avisamos cuando llegue.', '10% de desconto no Pix, ou pague quando receber.': '10% de descuento con Pix, o paga cuando lo recibas.', 'Trocas': 'Cambios', 'Não serviu? Trocamos o tamanho em até 7 dias, com a peça sem uso e com etiqueta. É só chamar no WhatsApp.': '¿No te quedó? Cambiamos la talla en hasta 7 días, con la prenda sin uso y con etiqueta. Solo escríbenos por WhatsApp.', 'Quem somos': 'Quiénes somos', 'A TRAMA é uma loja online daqui de São Félix do Xingu. Atendimento pessoal pelo WhatsApp, do pedido até a entrega na sua casa.': 'TRAMA es una tienda online de São Félix do Xingu. Atención personal por WhatsApp, desde el pedido hasta la entrega en tu casa.', 'Disponível': 'Disponible', 'Looks': 'Looks', 'Looks montados': 'Looks armados', 'Peças deste look': 'Prendas de este look', '✓ Disponível – pronta entrega': '✓ Disponible – entrega inmediata', 'Entrega hoje ou amanhã em São Félix do Xingu.': 'Entrega hoy o mañana en São Félix do Xingu.', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
     'Toque para ampliar': 'Toca para ampliar', 'Cor:': 'Color:', 'Tamanho - toque para selecionar:': 'Talla - toca para elegir:', 'Qtd': 'Cant.',
     'Adicionar a sacola': 'Agregar a la bolsa', 'Adicionar à sacola': 'Agregar a la bolsa', 'Confirmar pedido agora': 'Confirmar pedido ahora', 'Quero provar em casa': 'Quiero probar en casa',
     'Levamos as peças até você em São Félix do Xingu. Você prova e paga só o que ficar.': 'Llevamos las prendas hasta ti en São Félix do Xingu. Te las pruebas y pagas solo lo que te quedes.',
