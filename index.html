@@ -961,9 +961,20 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         <div class="dv-box">
           <label class="dv-lb">Produto</label>
           <select class="field" id="dv-prod" onchange="dvProd()"></select>
+          <div class="dv-models" style="grid-template-columns:1fr 1fr;margin-top:.5rem"><button type="button" class="dv-model on" id="dv-t1" onclick="dvTipo(0)">Peça única</button><button type="button" class="dv-model" id="dv-t2" onclick="dvTipo(1)">Look (2 peças)</button></div>
           <label class="dv-lb" style="margin-top:.7rem">Foto</label>
           <div class="dv-thumbs" id="dv-thumbs"></div>
           <label class="btn btn-sm btn-secondary" style="margin-top:.4rem;display:inline-flex;cursor:pointer">Usar foto do aparelho<input type="file" accept="image/*" id="dv-file" style="display:none" onchange="dvFile(this)"/></label>
+          <div id="dv-look" style="display:none;margin-top:.8rem;padding-top:.8rem;border-top:1px dashed var(--border)">
+            <label class="dv-lb">2ª peça do look</label>
+            <select class="field" id="dv-prod2" onchange="dvProd2()"></select>
+            <div class="dv-thumbs" id="dv-thumbs2" style="margin-top:.4rem"></div>
+            <label class="btn btn-sm btn-secondary" style="margin-top:.4rem;display:inline-flex;cursor:pointer">Foto do aparelho (2ª peça)<input type="file" accept="image/*" style="display:none" onchange="dvFile(this,2)"/></label>
+            <div class="dv-g2" style="margin-top:.5rem">
+              <div><label class="dv-lb">Tamanho (2ª peça)</label><input class="field" id="dv-tam2" oninput="dvDraw()"/></div>
+              <div><label class="dv-lb">Cor (2ª peça)</label><input class="field" id="dv-cor2" oninput="dvDraw()"/></div>
+            </div>
+          </div>
           <label class="dv-lb" style="margin-top:.8rem">Modelo</label>
           <div class="dv-models" id="dv-models"></div>
           <label class="dv-lb" style="margin-top:.7rem">Formato</label>
@@ -2094,7 +2105,7 @@ function cxVendaPedido(o) {
     dbIns('cash', { tipo: 'entrada', categoria: 'Venda', valor: +o.total || 0, forma: ({ pix: 'Pix', entrega: 'Na entrega', dinheiro: 'Dinheiro' })[o.payment] || 'Pix', data: cxHoje(), descricao: 'Pedido de ' + (o.nome || 'cliente'), order_id: String(o.id) }).then(function(x) { if (x) toast('Venda lançada no Caixa'); });
   });
 }
-var DV = { img: null, logo: null, model: 'classico', ready: false };
+var DV = { img: null, img2: null, logo: null, model: 'classico', ready: false, look: false, sep: 0 };
 var DV_MODELS = [['classico', 'Clássico'], ['minimal', 'Minimal'], ['luxo', 'Luxo'], ['etiqueta', 'Etiqueta']];
 function dvInit() {
   var s = document.getElementById('dv-prod'); if (!s) return;
@@ -2110,6 +2121,41 @@ function dvInit() {
   if (cur) s.value = cur;
   if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('40px Anton'), document.fonts.load('800 40px Inter'), document.fonts.load('600 40px Inter')]).then(function() { dvDraw(); });
   dvProd();
+}
+function dvCurto(n) { return String(n || '').replace(/\s(Preta|Preto|Azul.*|Cinza|Branca|Branco|Vermelha|Verde|Bege|Marrom|Rosa|Vinho)$/, ''); }
+function dvCorDe(n) { var m = String(n || '').match(/\s(Preta|Preto|Azul.*|Cinza|Branca|Branco|Vermelha|Verde|Bege|Marrom|Rosa|Vinho)$/); return m ? m[1] : ''; }
+function dvP(id) { return (PRODS || []).filter(function(x) { return String(x.id) === String(id); })[0]; }
+function dvTipo(on) {
+  DV.look = !!on; document.getElementById('dv-t1').classList.toggle('on', !on); document.getElementById('dv-t2').classList.toggle('on', !!on);
+  document.getElementById('dv-look').style.display = on ? '' : 'none';
+  if (on) {
+    var s2 = document.getElementById('dv-prod2'), p1 = dvP(document.getElementById('dv-prod').value);
+    var ps = (PRODS || []).filter(function(p) { return p.category !== 'combos'; }).sort(function(a, b) { return String(a.name).localeCompare(String(b.name)); });
+    s2.innerHTML = ps.map(function(p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + '</option>'; }).join('');
+    var outra = ps.filter(function(p) { return p1 && p.category !== p1.category && !/feminin/i.test(p.name); })[0] || ps[0];
+    if (outra) s2.value = outra.id;
+    dvProd2();
+  } else { dvProd(); }
+}
+function dvProd2() {
+  var p = dvP(document.getElementById('dv-prod2').value); if (!p) return;
+  document.getElementById('dv-cor2').value = dvCorDe(p.name);
+  document.getElementById('dv-tam2').value = (p.sizes || []).filter(function(z) { return (p.sold_out || []).indexOf(z) < 0; }).join(', ');
+  var media = (p.media || []).filter(function(x) { return !isvid(x); }).map(gsrc);
+  document.getElementById('dv-thumbs2').innerHTML = media.map(function(u, i) { return '<img src="' + esc(u) + '" data-u="' + esc(u) + '" class="' + (i === 0 ? 'on' : '') + '" onclick="dvPick(this,2)" crossorigin="anonymous"/>'; }).join('');
+  if (media[0]) dvLoad(media[0], 2); else DV.img2 = null;
+  dvLookPrecos();
+}
+function dvLookPrecos() {
+  var p1 = dvP(document.getElementById('dv-prod').value), p2 = dvP(document.getElementById('dv-prod2').value); if (!p1 || !p2) return;
+  var sep = Math.round((+p1.price + +p2.price) * (1 - PIX_DESC) * 100) / 100, combo = Math.floor(sep / 5) * 5 - 0.1; if (combo < sep * 0.9) combo = sep;
+  DV.sep = sep;
+  document.getElementById('dv-tit').value = 'Look Completo';
+  document.getElementById('dv-pix').value = dvFmt(combo);
+  document.getElementById('dv-pre').value = dvFmt(+p1.price + +p2.price);
+  document.getElementById('dv-selo').value = (p1.encomenda || p2.encomenda) ? 'Encomenda' : 'Pronta entrega';
+  document.getElementById('dv-det').value = '';
+  dvDraw();
 }
 function dvModel(m) { DV.model = m; document.querySelectorAll('.dv-model').forEach(function(b) { b.classList.toggle('on', b.getAttribute('data-m') === m); }); dvDraw(); }
 function dvNum(v) { v = String(v || '').replace(/[^\d,.]/g, ''); if (v.indexOf(',') > -1) v = v.replace(/\./g, '').replace(',', '.'); return parseFloat(v) || 0; }
@@ -2128,18 +2174,19 @@ function dvProd() {
   var media = (p.media || []).filter(function(x) { return !isvid(x); }).map(gsrc);
   document.getElementById('dv-thumbs').innerHTML = media.map(function(u, i) { return '<img src="' + esc(u) + '" data-u="' + esc(u) + '" class="' + (i === 0 ? 'on' : '') + '" onclick="dvPick(this)" crossorigin="anonymous"/>'; }).join('');
   if (media[0]) dvLoad(media[0]); else { DV.img = null; dvDraw(); }
+  if (DV.look) dvLookPrecos();
 }
-function dvPick(el) { document.querySelectorAll('#dv-thumbs img').forEach(function(i) { i.classList.remove('on'); }); el.classList.add('on'); dvLoad(el.getAttribute('data-u')); }
-function dvLoad(u) {
+function dvPick(el, k) { document.querySelectorAll(k === 2 ? '#dv-thumbs2 img' : '#dv-thumbs img').forEach(function(i) { i.classList.remove('on'); }); el.classList.add('on'); dvLoad(el.getAttribute('data-u'), k); }
+function dvLoad(u, k) {
   var im = new Image(); im.crossOrigin = 'anonymous';
-  im.onload = function() { DV.img = im; document.getElementById('dv-zoom').value = 1; document.getElementById('dv-px').value = .5; document.getElementById('dv-py').value = .4; dvDraw(); };
+  im.onload = function() { if (k === 2) DV.img2 = im; else DV.img = im; document.getElementById('dv-zoom').value = 1; document.getElementById('dv-px').value = .5; document.getElementById('dv-py').value = .4; dvDraw(); };
   im.onerror = function() { document.getElementById('dv-msg').textContent = 'Não consegui carregar essa foto. Tente outra ou use uma do aparelho.'; };
   im.src = u + (u.indexOf('?') > -1 ? '&' : '?') + 'dv=1';
 }
-function dvFile(inp) {
+function dvFile(inp, k) {
   var f = inp.files && inp.files[0]; if (!f) return;
-  var r = new FileReader(); r.onload = function() { var im = new Image(); im.onload = function() { DV.img = im; dvDraw(); }; im.src = r.result; }; r.readAsDataURL(f);
-  document.querySelectorAll('#dv-thumbs img').forEach(function(i) { i.classList.remove('on'); });
+  var r = new FileReader(); r.onload = function() { var im = new Image(); im.onload = function() { if (k === 2) DV.img2 = im; else DV.img = im; dvDraw(); }; im.src = r.result; }; r.readAsDataURL(f);
+  document.querySelectorAll(k === 2 ? '#dv-thumbs2 img' : '#dv-thumbs img').forEach(function(i) { i.classList.remove('on'); });
 }
 function dvRR(c, x, y, w, h, r) { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); }
 function dvFit(c, txt, font, max, maxW) { var s = max; do { c.font = font.replace('#', s); s -= 2; } while (c.measureText(txt).width > maxW && s > 18); return s + 2; }
@@ -2147,8 +2194,9 @@ function dvPhoto(c, x, y, w, h) {
   c.fillStyle = '#1b1b20'; c.fillRect(x, y, w, h);
   var im = DV.img; if (!im) { c.fillStyle = '#55555c'; c.font = '600 36px Inter'; c.textAlign = 'center'; c.fillText('Escolha uma foto', x + w / 2, y + h / 2); c.textAlign = 'left'; return; }
   var z = +document.getElementById('dv-zoom').value, px = +document.getElementById('dv-px').value, py = +document.getElementById('dv-py').value;
-  var s = Math.max(w / im.width, h / im.height) * z, dw = im.width * s, dh = im.height * s;
-  c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(im, x + (w - dw) * px, y + (h - dh) * py, dw, dh); c.restore();
+  var cover = function(im, x, y, w, h) { var s = Math.max(w / im.width, h / im.height) * z, dw = im.width * s, dh = im.height * s; c.save(); c.beginPath(); c.rect(x, y, w, h); c.clip(); c.drawImage(im, x + (w - dw) * px, y + (h - dh) * py, dw, dh); c.restore(); };
+  if (DV.look && DV.img2) { var hw = Math.round(w / 2); cover(im, x, y, hw, h); cover(DV.img2, x + hw, y, w - hw, h); c.fillStyle = '#c9a45c'; c.fillRect(x + hw - 3, y, 6, h); }
+  else cover(im, x, y, w, h);
 }
 function dvGrad(c, x, y, w, h, a0, a1) { var g = c.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, 'rgba(14,14,16,' + a0 + ')'); g.addColorStop(1, 'rgba(14,14,16,' + a1 + ')'); c.fillStyle = g; c.fillRect(x, y, w, h); }
 function dvLogo(c, x, y, sz, light) {
@@ -2163,6 +2211,11 @@ function dvData() {
   var g = function(id) { return document.getElementById(id).value.trim(); };
   var pix = dvNum(g('dv-pix')), pre = dvNum(g('dv-pre')), tam = g('dv-tam'), cor = g('dv-cor'), det = g('dv-det');
   var info = [det, cor ? 'Cor ' + cor : '', tam ? 'Tam. ' + tam : ''].filter(Boolean).join('  •  ');
+  if (DV.look) {
+    var p1 = dvP(g('dv-prod')), p2 = dvP(g('dv-prod2')), t2 = g('dv-tam2'), c2 = g('dv-cor2');
+    var a = (p1 ? dvCurto(p1.name) : 'Peça 1') + (cor ? ' ' + cor : '') + (tam ? ' ' + tam : ''), b2 = (p2 ? dvCurto(p2.name) : 'Peça 2') + (c2 ? ' ' + c2 : '') + (t2 ? ' ' + t2 : '');
+    return { tit: g('dv-tit') || 'Look Completo', info: a + '  +  ' + b2, pix: pix, pre: pre, selo: g('dv-selo'), alt: DV.sep > pix + 0.004 ? 'Separadas: R$ ' + dvFmt(DV.sep) + '  •  economize R$ ' + dvFmt(DV.sep - pix) : '' };
+  }
   return { tit: g('dv-tit') || 'Produto', info: info, pix: pix, pre: pre, selo: g('dv-selo'), alt: pre > pix ? 'ou R$ ' + dvFmt(pre) + ' na entrega' : '' };
 }
 function dvDraw() {
@@ -2176,9 +2229,9 @@ function dvDraw() {
     dvGrad(c, 0, 0, W, 190, .75, 0); dvGrad(c, 0, ph - 230, W, 230, 0, 1);
     dvLogo(c, 48, 44, 88); dvPill(c, d.selo, W - 48, 56, 60, GOLD, INK, 'right');
     var y = ph + 20; c.fillStyle = BONE; var ts = dvFit(c, d.tit.toUpperCase(), '#px Anton', 84, W - 120); c.fillText(d.tit.toUpperCase(), 60, y + ts * .55);
-    y += ts * .55 + 44; c.fillStyle = '#a8a7a1'; c.font = '600 32px Inter'; c.fillText(d.info, 60, y);
+    y += ts * .55 + 44; c.fillStyle = '#a8a7a1'; dvFit(c, d.info, '600 #px Inter', 32, W - 120); c.fillText(d.info, 60, y);
     y += 92; c.fillStyle = GOLD; c.font = '800 92px Inter'; c.fillText(price, 60, y); var pw = c.measureText(price).width; c.font = '700 38px Inter'; c.fillText('no Pix', 60 + pw + 16, y);
-    if (d.alt) { y += 50; c.fillStyle = '#a8a7a1'; c.font = '600 30px Inter'; c.fillText(d.alt, 60, y); }
+    if (d.alt) { y += 50; c.fillStyle = '#a8a7a1'; dvFit(c, d.alt, '600 #px Inter', 30, W - 120); c.fillText(d.alt, 60, y); }
     c.strokeStyle = '#3a3a40'; c.lineWidth = 2; c.beginPath(); c.moveTo(60, H - 96); c.lineTo(W - 60, H - 96); c.stroke();
     c.fillStyle = GOLD; c.font = '800 30px Inter'; c.fillText('trama-loja.vercel.app', 60, H - 50); c.fillStyle = '#a8a7a1'; c.font = '600 28px Inter'; c.textAlign = 'right'; c.fillText('Entrega em São Félix do Xingu', W - 60, H - 50); c.textAlign = 'left';
   } else if (DV.model === 'minimal') {
@@ -2188,9 +2241,9 @@ function dvDraw() {
     c.shadowColor = 'rgba(0,0,0,.25)'; c.shadowBlur = 40; c.shadowOffsetY = 12; c.fillStyle = 'rgba(255,255,255,.96)'; dvRR(c, cx, cy, cw, ch, 28); c.fill(); c.shadowColor = 'transparent';
     c.fillStyle = GOLD; c.fillRect(cx + 44, cy + 44, 70, 6);
     c.fillStyle = INK; var ts2 = dvFit(c, d.tit, '800 #px Inter', 54, cw - 88); c.fillText(d.tit, cx + 44, cy + 66 + ts2);
-    c.fillStyle = '#6b6b70'; c.font = '600 28px Inter'; c.fillText(d.info, cx + 44, cy + 66 + ts2 + 48);
+    c.fillStyle = '#6b6b70'; dvFit(c, d.info, '600 #px Inter', 28, cw - 88); c.fillText(d.info, cx + 44, cy + 66 + ts2 + 48);
     c.fillStyle = INK; c.font = '800 78px Inter'; var py2 = cy + ch - (d.alt ? 72 : 42); c.fillText(price, cx + 44, py2); var pw2 = c.measureText(price).width; c.fillStyle = GOLD; c.font = '800 34px Inter'; c.fillText('no Pix', cx + 44 + pw2 + 14, py2);
-    if (d.alt) { c.fillStyle = '#8a8a90'; c.font = '600 27px Inter'; c.fillText(d.alt + '  •  trama-loja.vercel.app', cx + 44, cy + ch - 32); }
+    if (d.alt) { c.fillStyle = '#8a8a90'; dvFit(c, d.alt + '  •  trama-loja.vercel.app', '600 #px Inter', 27, cw - 88); c.fillText(d.alt + '  •  trama-loja.vercel.app', cx + 44, cy + ch - 32); }
   } else if (DV.model === 'luxo') {
     dvPhoto(c, 0, 0, W, H); dvGrad(c, 0, 0, W, 260, .8, 0); dvGrad(c, 0, H * .45, W, H * .55, 0, .97);
     c.strokeStyle = GOLD; c.lineWidth = 3; c.strokeRect(34, 34, W - 68, H - 68); c.lineWidth = 1.5; c.strokeRect(48, 48, W - 96, H - 96);
@@ -2201,7 +2254,7 @@ function dvDraw() {
     if (d.alt) { by -= 58; c.fillStyle = '#cfcac0'; c.font = '600 32px Inter'; c.fillText(d.alt, W / 2, by); }
     by -= 64; c.fillStyle = GOLD; c.font = '800 34px Inter'; c.fillText('NO PIX', W / 2, by);
     by -= 52; c.font = '800 104px Inter'; c.fillText(price, W / 2, by);
-    by -= 120; c.fillStyle = '#d8d3c8'; c.font = '600 32px Inter'; c.fillText(d.info, W / 2, by);
+    by -= 120; c.fillStyle = '#d8d3c8'; dvFit(c, d.info, '600 #px Inter', 32, W - 160); c.fillText(d.info, W / 2, by);
     by -= 60; c.fillStyle = BONE; var ts3 = dvFit(c, d.tit.toUpperCase(), '#px Anton', 92, W - 180); c.fillText(d.tit.toUpperCase(), W / 2, by);
     by -= ts3 + 30;
     c.textAlign = 'left'; dvPill(c, d.selo, W / 2, by - 54, 54, GOLD, INK, 'center');
@@ -2214,8 +2267,8 @@ function dvDraw() {
     var big = dvFmt(d.pix); var bs = dvFit(c, big, '800 #px Inter', 92, r * 1.7); c.fillText(big, 0, 30 + bs * .25); c.font = '800 30px Inter'; c.fillText('NO PIX', 0, 96); c.restore(); c.textAlign = 'left';
     dvLogo(c, 48, 44, 80); dvPill(c, d.selo, 48, 150, 52, INK, GOLD, 'left');
     var y4 = H - 70; c.fillStyle = GOLD; c.font = '800 28px Inter'; c.fillText('trama-loja.vercel.app', 60, y4);
-    if (d.alt) { c.fillStyle = '#cfcac0'; c.font = '600 28px Inter'; c.textAlign = 'right'; c.fillText(d.alt, W - 60, y4); c.textAlign = 'left'; }
-    y4 -= 66; c.fillStyle = '#d8d3c8'; c.font = '600 32px Inter'; c.fillText(d.info, 60, y4); y4 -= 30;
+    if (d.alt) { c.fillStyle = '#cfcac0'; dvFit(c, d.alt, '600 #px Inter', 28, W - 520); c.textAlign = 'right'; c.fillText(d.alt, W - 60, y4); c.textAlign = 'left'; }
+    y4 -= 66; c.fillStyle = '#d8d3c8'; dvFit(c, d.info, '600 #px Inter', 32, W - 120); c.fillText(d.info, 60, y4); y4 -= 30;
     c.fillStyle = BONE; var ts4 = dvFit(c, d.tit.toUpperCase(), '#px Anton', 96, W - 120); c.fillText(d.tit.toUpperCase(), 60, y4);
   }
 }
