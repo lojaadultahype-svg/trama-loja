@@ -1398,9 +1398,9 @@ function renderProdData(p) {
   document.getElementById('prod-bc').innerHTML = '<a href="#" onclick="nav(\'home\');return false">Início</a> / <a href="#" onclick="nav(\'cat\',\'' + p.category + '\');return false">' + (CATS[p.category] || p.category) + '</a> / <span>' + p.name + '</span>';
   document.getElementById('prod-name').textContent = p.name;
   document.getElementById('prod-spec').textContent = [p.tecido ? 'Tecido: ' + p.tecido : '', p.modelagem ? 'Modelagem: ' + p.modelagem : ''].filter(Boolean).join('  ·  ');
-  var pPix = p.price * (1 - PIX_DESC), pe = document.getElementById('prod-price'); pe.innerHTML = brl(pPix) + ' <span style="font-size:.42em;font-weight:800">no Pix</span>'; pe.style.color = 'var(--coral)';
-  document.getElementById('bb-price').textContent = brl(pPix); document.getElementById('bb-pix').textContent = 'no Pix · ou ' + brl(p.price); document.getElementById('bb-btn').textContent = 'Escolher tamanho';
-  document.getElementById('prod-pix').textContent = 'ou ' + brl(p.price) + ' na entrega';
+  document.getElementById('prod-price').textContent = brl(p.price); document.getElementById('prod-price').style.color = '';
+  document.getElementById('bb-price').textContent = brl(p.price); document.getElementById('bb-pix').textContent = brl(p.price * (1 - PIX_DESC)) + ' no Pix'; document.getElementById('bb-btn').textContent = 'Escolher tamanho';
+  document.getElementById('prod-pix').textContent = 'ou ' + brl(p.price * (1 - PIX_DESC)) + ' no Pix (10% off)';
   var encBox = document.getElementById('prod-enc');
   encBox.style.borderColor = '';
   if (p.encomenda) { encBox.innerHTML = encTexto(p); encBox.style.display = 'block'; }
@@ -1411,7 +1411,7 @@ function renderProdData(p) {
   var lps = (p.look_items || []).map(function(id) { return (PRODS || []).filter(function(x) { return String(x.id) === String(id); })[0]; }).filter(Boolean);
   lk.innerHTML = lps.length ? '<div style="font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em">Peças deste look</div>' + lps.map(function(x) { var mm = (x.media || []).filter(function(z) { return !isvid(z); })[0]; return '<a href="#" onclick="nav(\'product\',\'' + x.id + '\');return false">' + (mm ? '<img src="' + gsrc(mm) + '" alt=""/>' : '') + '<span style="flex:1;font-size:.85rem;font-weight:700">' + esc(x.name) + '</span><span style="font-size:.8rem;color:var(--coral);font-weight:800">' + brl(x.price * (1 - PIX_DESC)) + ' Pix</span></a>'; }).join('') + (function() { var sep = lps.reduce(function(t, x) { return t + x.price * (1 - PIX_DESC); }, 0), lk2 = p.price * (1 - PIX_DESC); return sep > lk2 + 0.004 ? '<div class="look-resumo"><div><span>Comprando separado</span><s>' + brl(sep) + '</s></div><div class="lr-total"><span>No look (Pix)</span><b>' + brl(lk2) + '</b></div><div class="lr-eco">Você economiza ' + brl(sep - lk2) + '</div></div>' : ''; })() : '';
   var op = document.getElementById('prod-oldprice');
-  op.style.display = 'none';
+  if (p.old_price || p.oldPrice) { op.textContent = brl(p.old_price || p.oldPrice); op.style.display = 'inline'; } else op.style.display = 'none';
 
   var ma = p.media || [];
   var main = document.getElementById('gallery-main');
