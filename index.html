@@ -746,7 +746,7 @@ a[onclick*="nav('provador')"],#hero .btn[onclick="nav('provador')"]{display:none
           <div class="card" style="padding:.85rem">
             <label style="display:flex;align-items:center;gap:.5rem;cursor:pointer;margin:0"><input type="checkbox" id="pf-look" style="width:1.1rem;height:1.1rem" onchange="pfLookToggle()"/> <b>Look montado</b> (conjunto com peças da loja)</label>
             <div id="pf-look-box" style="display:none;margin-top:.6rem">
-              <div style="font-size:.72rem;color:var(--muted)">Toque nas peças que formam o look. Os tamanhos do conjunto (ex.: 40 + M) são criados sozinhos ao salvar.</div>
+              <div style="font-size:.72rem;color:var(--muted)">Toque nas peças que formam o look. Os tamanhos do conjunto são criados ao salvar. Para limitar, marque em <b>Tamanhos</b> só os que você tem (ex.: M e 40 → fica só "M + 40").</div>
               <div id="pf-look-list" style="display:grid;gap:.35rem;margin-top:.5rem;max-height:240px;overflow:auto"></div>
               <div id="pf-look-res" style="font-size:.78rem;margin-top:.5rem"></div>
               <button type="button" class="btn btn-sm btn-secondary" style="margin-top:.4rem" onclick="pfLookAplicar()">Preencher nome, fotos e preço sugerido</button>
@@ -841,7 +841,7 @@ a[onclick*="nav('provador')"],#hero .btn[onclick="nav('provador')"]{display:none
             <div style="display:flex;flex-wrap:wrap;gap:.5rem">
               <button type="button" class="tag" data-tag="mais-vendido" onclick="this.classList.toggle('active')">Mais vendido</button>
               <button type="button" class="tag" data-tag="novo" onclick="this.classList.toggle('active')">Novo</button>
-              <button type="button" class="tag" data-tag="promo" onclick="this.classList.toggle('active')">Promocao</button>
+              <button type="button" class="tag" data-tag="promo" onclick="this.classList.toggle('active')">Promoção</button>
             </div>
           </div>
           <div>
@@ -1227,7 +1227,8 @@ function cardHTML(p) {
   var d = disc(p.price, p.old_price || p.oldPrice);
   var ma = p.media || [];
   var mh = ma.length > 0 ? mel(ma[0]) + (isvid(ma[0]) ? PLAY_IC : '') : '<div class="product-img-placeholder">foto</div>';
-  var bgs = (d >= 15 ? '<span class="badge-tag badge-promo">-' + d + '%</span>' : '') + ((p.sizes || []).length && (p.sizes || []).every(function(z) { return (p.sold_out || []).indexOf(z) > -1; }) ? '<span class="badge-tag badge-esgotado">Esgotado</span>' : '') + (p.encomenda ? '<span class="badge-tag badge-enc">Encomenda</span>' : (p.disponivel ? '<span class="badge-tag badge-disp">Disponível</span>' : ''));
+  var isPromo = (p.tags || []).indexOf('promo') > -1;
+  var bgs = (isPromo ? '<span class="badge-tag badge-promo">Promoção' + (d > 0 ? ' -' + d + '%' : '') + '</span>' : (d >= 15 ? '<span class="badge-tag badge-promo">-' + d + '%</span>' : '')) + ((p.sizes || []).length && (p.sizes || []).every(function(z) { return (p.sold_out || []).indexOf(z) > -1; }) ? '<span class="badge-tag badge-esgotado">Esgotado</span>' : '') + (p.encomenda ? '<span class="badge-tag badge-enc">Encomenda</span>' : (p.disponivel ? '<span class="badge-tag badge-disp">Disponível</span>' : ''));
   return '<div class="product-card">' +
     '<div class="product-image" onclick="nav(\'product\',\'' + p.id + '\')">' + mh + '<div class="badges">' + bgs + '</div></div>' +
     '<div class="product-info" onclick="nav(\'product\',\'' + p.id + '\')">' +
@@ -1926,6 +1927,7 @@ function editProd(id) {
 
   var szTags = document.querySelectorAll('#pf-sizes .tag');
   for (var j = 0; j < szTags.length; j++) szTags[j].classList.toggle('active', (p.sizes || []).indexOf(szTags[j].textContent.trim()) > -1);
+  if ((p.look_items || []).length) { var partes = {}; (p.sizes || []).forEach(function(c) { String(c).split(' + ').forEach(function(x) { partes[x] = 1; }); }); for (var jj = 0; jj < szTags.length; jj++) if (partes[szTags[jj].textContent.trim()]) szTags[jj].classList.add('active'); }
   var soTags = document.querySelectorAll('#pf-soldout .tag');
   for (var j2 = 0; j2 < soTags.length; j2++) soTags[j2].classList.toggle('active', (p.sold_out || []).indexOf(soTags[j2].textContent.trim()) > -1);
   var clTags = document.querySelectorAll('#pf-colors .tag');
@@ -2067,7 +2069,7 @@ function saveProd() {
 
   var isLook = document.getElementById('pf-look').checked && PF_LOOK.length > 1;
   if (document.getElementById('pf-look').checked && PF_LOOK.length < 2) { toast('Escolha pelo menos 2 peças para o look'); return; }
-  if (isLook) { cat = 'combos'; sizes = pfLookTamanhos(); soldOut = []; }
+  if (isLook) { cat = 'combos'; var marc = sizes.slice(); sizes = pfLookTamanhos().filter(function(c) { return !marc.length || c.split(' + ').every(function(pt) { return marc.indexOf(pt) > -1; }); }); if (!sizes.length) { toast('Nenhuma combinação com esses tamanhos. Confira os tamanhos marcados.'); return; } soldOut = []; }
   var data = { disponivel: document.getElementById('pf-disp').checked, look_items: isLook ? PF_LOOK.slice() : null, name: name, price: price, old_price: op, category: cat, description: desc, sizes: sizes, sold_out: soldOut, colors: colors, tags: tags, media: tmpMedia, size_chart: sc, encomenda: document.getElementById('pf-enc').checked, tecido: document.getElementById('pf-tecido').value || null, modelagem: document.getElementById('pf-modelagem').value || null, pedido_data: document.getElementById('pf-enc-ped').value || null, entrega_data: document.getElementById('pf-enc-ent').value || null };
   var fn = editId ? dbUpd('products', editId, data) : dbIns('products', Object.assign({ id: uid(), created_at: new Date().toISOString() }, data));
   fn.then(function() { toast('Produto salvo!'); closeProdForm(); loadAdminProds(); });
