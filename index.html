@@ -245,6 +245,11 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 .media-ctrl{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:2px;padding:3px;background:linear-gradient(transparent,rgba(0,0,0,.8))}
 .media-ctrl button{border:none;background:rgba(14,14,16,.85);color:#c9a45c;font-size:.7rem;font-weight:800;border-radius:6px;padding:.3rem .45rem;cursor:pointer;touch-action:manipulation;min-width:28px}
 .media-ctrl .mc-capa{flex:1;font-size:.62rem}
+.info-grid{display:grid;gap:.75rem}
+@media(min-width:768px){.info-grid{grid-template-columns:repeat(3,1fr)}}
+.info-card{border:1px solid var(--border);border-radius:14px;padding:1rem;background:var(--card)}
+.info-card b{display:block;color:var(--coral);margin-bottom:.35rem;font-size:.95rem}
+.info-card p{font-size:.85rem;color:var(--muted);line-height:1.55}
 .badge-disp{background:#2e9e5b;color:#fff}
 .pf-look-row{display:flex;align-items:center;gap:.5rem;padding:.35rem .45rem;border:1px solid var(--border);border-radius:10px;cursor:pointer;font-size:.8rem}
 .pf-look-row img{width:38px;height:38px;object-fit:cover;border-radius:6px}
@@ -290,13 +295,13 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
     <span class="marquee-item">ENTREGA E RETIRADA EM SÃO FÉLIX DO XINGU &nbsp;✦&nbsp;</span>
     <span class="marquee-item">10% OFF NO PIX &nbsp;✦&nbsp;</span>
     <span class="marquee-item">RESPONDEMOS RÁPIDO NO WHATSAPP &nbsp;✦&nbsp;</span>
-    <span class="marquee-item">PROVADOR VIRTUAL DISPONIVEL &nbsp;✦&nbsp;</span>
+    <span class="marquee-item">PROVADOR VIRTUAL DISPONÍVEL &nbsp;✦&nbsp;</span>
     <span class="marquee-item">PROVE EM CASA SEM COMPROMISSO &nbsp;✦&nbsp;</span>
     <span class="marquee-item">COMPRE PELO SITE E CONFIRME NO WHATSAPP &nbsp;✦&nbsp;</span>
     <span class="marquee-item">ENTREGA E RETIRADA EM SÃO FÉLIX DO XINGU &nbsp;✦&nbsp;</span>
     <span class="marquee-item">10% OFF NO PIX &nbsp;✦&nbsp;</span>
     <span class="marquee-item">RESPONDEMOS RÁPIDO NO WHATSAPP &nbsp;✦&nbsp;</span>
-    <span class="marquee-item">PROVADOR VIRTUAL DISPONIVEL &nbsp;✦&nbsp;</span>
+    <span class="marquee-item">PROVADOR VIRTUAL DISPONÍVEL &nbsp;✦&nbsp;</span>
     <span class="marquee-item">PROVE EM CASA SEM COMPROMISSO &nbsp;✦&nbsp;</span>
   </div>
 </div>
@@ -309,9 +314,9 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         <a data-cat="camisetas" class="nav-link" href="#" onclick="nav('cat','camisetas');return false">Camisetas</a>
         <a data-cat="bermudas" class="nav-link" href="#" onclick="nav('cat','bermudas');return false">Shorts</a>
         <a data-cat="moletons" class="nav-link" href="#" onclick="nav('cat','moletons');return false">Moletons</a>
-        <a data-cat="calcas" class="nav-link" href="#" onclick="nav('cat','calcas');return false">Calcas</a>
+        <a data-cat="calcas" class="nav-link" href="#" onclick="nav('cat','calcas');return false">Calças</a>
         <a data-cat="jaquetas" class="nav-link" href="#" onclick="nav('cat','jaquetas');return false">Jaquetas</a>
-        <a data-cat="acessorios" class="nav-link" href="#" onclick="nav('cat','acessorios');return false">Acessorios</a>
+        <a data-cat="acessorios" class="nav-link" href="#" onclick="nav('cat','acessorios');return false">Acessórios</a>
         <a data-cat="combos" class="nav-link" href="#" onclick="nav('cat','combos');return false">Looks</a>
         <a class="nav-link" href="#" onclick="nav('provador');return false">Provador Virtual</a>
       </nav>
@@ -341,9 +346,9 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
   <a data-cat="camisetas" class="mobile-nav-link" href="#" onclick="nav('cat','camisetas');closeMobileMenu();return false">Camisetas</a>
   <a data-cat="bermudas" class="mobile-nav-link" href="#" onclick="nav('cat','bermudas');closeMobileMenu();return false">Shorts e bermudas</a>
   <a data-cat="moletons" class="mobile-nav-link" href="#" onclick="nav('cat','moletons');closeMobileMenu();return false">Moletons</a>
-  <a data-cat="calcas" class="mobile-nav-link" href="#" onclick="nav('cat','calcas');closeMobileMenu();return false">Calcas</a>
+  <a data-cat="calcas" class="mobile-nav-link" href="#" onclick="nav('cat','calcas');closeMobileMenu();return false">Calças</a>
   <a data-cat="jaquetas" class="mobile-nav-link" href="#" onclick="nav('cat','jaquetas');closeMobileMenu();return false">Jaquetas</a>
-  <a data-cat="acessorios" class="mobile-nav-link" href="#" onclick="nav('cat','acessorios');closeMobileMenu();return false">Acessorios</a>
+  <a data-cat="acessorios" class="mobile-nav-link" href="#" onclick="nav('cat','acessorios');closeMobileMenu();return false">Acessórios</a>
       <a data-cat="combos" class="mobile-nav-link" href="#" onclick="nav('cat','combos');closeMobileMenu();return false">Looks</a>
   <a class="mobile-nav-link" href="#" onclick="nav('provador');closeMobileMenu();return false">Provador Virtual</a>
   <div style="margin-top:auto;padding-top:2rem;display:flex;flex-direction:column;gap:.5rem">
@@ -364,9 +369,9 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
     <div class="wrap">
       <div class="hero-grid">
         <div>
-          <span class="eyebrow">Moda masculina • São Félix do Xingu</span>
-          <h1 class="font-display display-xl" style="margin-top:.5rem;color:var(--bone)">Estilo que<br><span style="color:var(--lime)">fala por você.</span></h1>
-          <p style="margin-top:1rem;color:#A8A7A1;line-height:1.6;max-width:26rem">Moda em São Félix do Xingu. Escolha no site, confirme pelo WhatsApp e receba em casa ou retire com a gente. Respondemos rápido!</p>
+          <span class="eyebrow">Loja online • São Félix do Xingu - PA</span>
+          <h1 class="font-display display-xl" style="margin-top:.5rem;color:var(--bone)">Moda masculina<br><span style="color:var(--lime)">na sua porta.</span></h1>
+          <p style="margin-top:1rem;color:#A8A7A1;line-height:1.6;max-width:26rem">Escolha no site, confirme pelo WhatsApp e receba em casa em São Félix do Xingu. 10% off no Pix e entrega por apenas R$ 5.</p>
           <div style="display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem">
             <button class="btn btn-primary" onclick="goShop()">Ver produtos</button>
             <button class="btn" style="background:transparent;color:var(--lime);border:2px solid var(--lime)" onclick="nav('provador')">Provador Virtual</button>
@@ -403,6 +408,21 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
     <div class="eyebrow" style="margin-top:3rem;margin-bottom:.5rem">Novidades</div>
     <h2 class="font-display display-md" style="margin-bottom:1.5rem">Chegou agora</h2>
     <div class="grid4" id="home-news"></div>
+    <section id="home-info" style="margin-top:3rem;scroll-margin-top:5rem">
+      <div class="eyebrow" style="margin-bottom:.5rem">Sobre a TRAMA</div>
+      <h2 class="font-display display-md" style="margin-bottom:1rem">Como funciona</h2>
+      <div class="info-grid">
+        <div class="info-card"><b>1. Escolha no site</b><p>Veja as peças, os preços e descubra seu tamanho no Provador Virtual.</p></div>
+        <div class="info-card"><b>2. Confirme no WhatsApp</b><p>O pedido chega pra gente na hora. Sem cadastro e sem complicação.</p></div>
+        <div class="info-card"><b>3. Receba em casa</b><p>Entrega em São Félix do Xingu por R$ 5,00, ou retire com a gente sem custo.</p></div>
+      </div>
+      <div class="info-grid" style="margin-top:.75rem">
+        <div class="info-card"><b>Entrega</b><p>Pronta entrega: hoje ou amanhã. Encomenda: chega em até 6 dias, e avisamos assim que chegar.</p></div>
+        <div class="info-card"><b>Pagamento</b><p>10% de desconto no Pix, ou pague quando receber.</p></div>
+        <div class="info-card"><b>Trocas</b><p>Não serviu? Trocamos o tamanho em até 7 dias, com a peça sem uso e com etiqueta. É só chamar no WhatsApp.</p></div>
+      </div>
+      <div class="info-card" style="margin-top:.75rem"><b>Quem somos</b><p>A TRAMA é uma loja online daqui de São Félix do Xingu. Atendimento pessoal pelo WhatsApp, do pedido até a entrega na sua casa.</p></div>
+    </section>
   </div>
 </div>
 
@@ -503,7 +523,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
             </div>
           </div>
           <div style="margin-bottom:.65rem">
-            <label style="font-size:.72rem">Genero</label>
+            <label style="font-size:.72rem">Gênero</label>
             <select class="field" id="il-genero" style="padding:.5rem .75rem;font-size:.82rem">
               <option value="masculino">Masculino</option>
               <option value="feminino">Feminino</option>
@@ -516,7 +536,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
       </div>
     </div>
     <div style="margin-top:3rem">
-      <h2 class="font-display display-md" style="margin-bottom:1.5rem">Voce tambem vai gostar</h2>
+      <h2 class="font-display display-md" style="margin-bottom:1.5rem">Você também vai gostar</h2>
       <div class="grid4" id="related-products"></div>
     </div>
   </div>
@@ -598,7 +618,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
             <div id="co-frete-line" style="display:none;justify-content:space-between;font-size:.85rem;color:var(--muted);margin-bottom:.5rem"><span>Entrega</span><span id="co-frete">+ R$ 5,00</span></div>
             <div style="display:flex;justify-content:space-between;font-weight:800;font-size:1.15rem;margin-bottom:1rem"><span>Total</span><span id="co-total">R$ 0,00</span></div>
             <button class="btn btn-lime" style="width:100%;padding:1rem" id="co-btn" onclick="doWhatsapp()">Enviar pelo WhatsApp</button>
-            <p style="text-align:center;font-size:.7rem;color:var(--muted);margin-top:.6rem">Voce sera direcionado para conversar comigo</p>
+            <p style="text-align:center;font-size:.7rem;color:var(--muted);margin-top:.6rem">Você será direcionado para conversar comigo</p>
           </div>
         </div>
       </div>
@@ -608,7 +628,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         <div class="brand-big" style="width:9rem"><img src="WhatsApp%20Image%202026-11-12%20at%2023.48.07.jpeg" alt="TRAMA Luxury"/></div>
         <h1 class="font-display" style="font-size:2rem;margin-bottom:.5rem">Pedido enviado!</h1>
         <p style="color:var(--muted);margin-bottom:2rem;line-height:1.6">Obrigado por comprar na TRAMA. O WhatsApp abriu com sua sacola pronta, e a gente te responde rapidinho.</p>
-        <button class="btn btn-primary" onclick="nav('home')">Voltar para inicio</button>
+        <button class="btn btn-primary" onclick="nav('home')">Voltar para o início</button>
       </div>
     </div>
   </div>
@@ -617,10 +637,10 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 <!-- PROVADOR PAGE -->
 <div id="view-provador" class="view">
   <div class="wrap" style="padding-top:1.5rem;padding-bottom:4rem">
-    <div class="breadcrumb"><a href="#" onclick="nav('home');return false">Inicio</a> / <span>Provador Virtual</span></div>
+    <div class="breadcrumb"><a href="#" onclick="nav('home');return false">Início</a> / <span>Provador Virtual</span></div>
     <div class="eyebrow" style="margin-bottom:.25rem">Acerte o tamanho</div>
     <h1 class="font-display display-md" style="margin-bottom:.5rem">Provador Virtual</h1>
-    <p style="color:var(--muted);margin-bottom:2rem;font-size:.9rem">Informe suas medidas e descubra qual tamanho e perfeito para voce!</p>
+    <p style="color:var(--muted);margin-bottom:2rem;font-size:.9rem">Informe suas medidas e descubra qual tamanho é perfeito para você!</p>
     <div style="max-width:700px;margin:0 auto">
       <div class="card" style="margin-bottom:1.5rem">
         <h2 class="font-display" style="font-size:1.1rem;margin-bottom:1rem">1. Selecione o produto</h2>
@@ -634,7 +654,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
           <div><label>Peito (cm)</label><input class="field" type="number" id="pv-busto" placeholder="Ex.: 90" min="60" max="160"/></div>
           <div><label>Cintura (cm)</label><input class="field" type="number" id="pv-cintura" placeholder="Ex.: 70" min="50" max="150"/></div>
           <div><label>Quadril (cm)</label><input class="field" type="number" id="pv-quadril" placeholder="Ex.: 95" min="60" max="160"/></div>
-          <div><label>Genero</label>
+          <div><label>Gênero</label>
             <select class="field" id="pv-genero">
               <option value="masculino">Masculino</option>
               <option value="feminino">Feminino</option>
@@ -643,7 +663,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
           </div>
         </div>
         <div style="padding:.75rem;background:var(--subtle);border-radius:var(--rad-sm);font-size:.78rem;color:var(--muted)">
-          Dica: Use fita metrica. Busto = parte mais larga do peito. Cintura = parte mais fina do abdomen. Quadril = parte mais larga dos quadris.
+          Dica: Use fita métrica. Busto = parte mais larga do peito. Cintura = parte mais fina do abdômen. Quadril = parte mais larga dos quadris.
         </div>
       </div>
       <div style="text-align:center;margin-bottom:1.5rem">
@@ -659,7 +679,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
 <div id="admin-login" class="hidden">
   <div class="admin-login-box">
     <h2 class="font-display" style="font-size:1.5rem;margin-bottom:.25rem">Admin</h2>
-    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1.5rem">Area restrita</p>
+    <p style="color:var(--muted);font-size:.85rem;margin-bottom:1.5rem">Área restrita</p>
     <div style="display:flex;flex-direction:column;gap:.65rem">
       <input class="field" type="email" id="admin-email" placeholder="E-mail" autocomplete="username"/>
       <input class="field" type="password" id="admin-pwd" placeholder="Senha" autocomplete="current-password" onkeydown="if(event.key==='Enter')doAdminLogin()"/>
@@ -732,9 +752,9 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
               <option value="camisetas">Camisetas</option>
                 <option value="bermudas">Shorts e bermudas</option>
               <option value="moletons">Moletons</option>
-              <option value="calcas">Calcas</option>
+              <option value="calcas">Calças</option>
               <option value="jaquetas">Jaquetas</option>
-              <option value="acessorios">Acessorios</option>
+              <option value="acessorios">Acessórios</option>
                   <option value="combos">Looks montados</option>
             </select>
           </div>
@@ -1065,7 +1085,7 @@ footer{border-top:1px solid var(--border);background:var(--g100);margin-top:4rem
         <a data-cat="camisetas" href="#" onclick="nav('cat','camisetas');return false">Camisetas</a>
         <a data-cat="bermudas" href="#" onclick="nav('cat','bermudas');return false">Shorts e bermudas</a>
         <a data-cat="moletons" href="#" onclick="nav('cat','moletons');return false">Moletons</a>
-        <a data-cat="calcas" href="#" onclick="nav('cat','calcas');return false">Calcas</a>
+        <a data-cat="calcas" href="#" onclick="nav('cat','calcas');return false">Calças</a>
         <a data-cat="jaquetas" href="#" onclick="nav('cat','jaquetas');return false">Jaquetas</a>
       </div>
       <div class="footer-col">
@@ -1263,7 +1283,9 @@ function homeCatsV2() {
     return '<div class="cat-tile" onclick="nav(\'cat\',\'' + c + '\')">' + (ph ? '<img src="' + ph + '" alt="" loading="lazy"/>' : '') + '<div><b>' + CATS[c] + '</b><small>' + l.length + ' modelo' + (l.length === 1 ? '' : 's') + ' · ver todos →</small></div></div>';
   }).join('');
   var rows = document.getElementById('home-catrows');
-  if (rows) rows.innerHTML = cats.map(function(c) {
+  var disp = PRODS.filter(function(p) { return p.disponivel && p.category !== 'combos'; });
+  var dispHtml = disp.length ? '<section class="cat-row"><div class="cat-row-head"><div><div class="eyebrow" style="color:#4cd964;margin-bottom:.3rem">Pronta entrega • entrega hoje ou amanhã</div><h2 class="font-display display-md">Disponível hoje</h2></div></div><div class="grid4">' + disp.slice(0, 8).map(cardHTML).join('') + '</div></section>' : '';
+  if (rows) rows.innerHTML = dispHtml + cats.map(function(c) {
     var l = PRODS.filter(function(p) { return p.category === c; }).sort(function(a, b) { return fem(a) - fem(b); });
     return '<section class="cat-row"><div class="cat-row-head"><h2 class="font-display display-md">' + CATS[c] + '</h2><a href="#" class="ver-todas" onclick="nav(\'cat\',\'' + c + '\');return false">Ver todas (' + l.length + ') →</a></div><div class="grid4">' + l.slice(0, 4).map(cardHTML).join('') + '</div></section>';
   }).join('');
@@ -1299,7 +1321,7 @@ function renderHome() {
   });
 }
 
-var CATS = { camisetas: 'Camisetas', bermudas: 'Shorts e bermudas', moletons: 'Moletons', calcas: 'Calcas', jaquetas: 'Jaquetas', acessorios: 'Acessorios', combos: 'Looks' };
+var CATS = { camisetas: 'Camisetas', bermudas: 'Shorts e bermudas', moletons: 'Moletons', calcas: 'Calças', jaquetas: 'Jaquetas', acessorios: 'Acessórios', combos: 'Looks' };
 
 var CAT_LIST = [];
 function catFiltro(tec, btn) {
@@ -1310,7 +1332,7 @@ function catFiltro(tec, btn) {
 }
 function renderCat(slug) {
   document.getElementById('cat-title').textContent = CATS[slug] || slug;
-  document.getElementById('cat-bc').innerHTML = '<a href="#" onclick="nav(\'home\');return false">Inicio</a> / <span>' + (CATS[slug] || slug) + '</span>';
+  document.getElementById('cat-bc').innerHTML = '<a href="#" onclick="nav(\'home\');return false">Início</a> / <span>' + (CATS[slug] || slug) + '</span>';
   document.getElementById('cat-products').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
   dbGet('products', 'category=eq.' + slug + '&order=created_at.desc').then(function(r) {
     var list = (r && r.length > 0) ? r : DEF.filter(function(p) { return p.category === slug; });
@@ -1341,7 +1363,7 @@ function renderProd(id) {
 
 function renderProdData(p) {
   provCampos('il', p); curProd = p; prodQty = 1; prodSize = null; prodColor = p.colors && p.colors[0] ? p.colors[0] : null;
-  document.getElementById('prod-bc').innerHTML = '<a href="#" onclick="nav(\'home\');return false">Inicio</a> / <a href="#" onclick="nav(\'cat\',\'' + p.category + '\');return false">' + (CATS[p.category] || p.category) + '</a> / <span>' + p.name + '</span>';
+  document.getElementById('prod-bc').innerHTML = '<a href="#" onclick="nav(\'home\');return false">Início</a> / <a href="#" onclick="nav(\'cat\',\'' + p.category + '\');return false">' + (CATS[p.category] || p.category) + '</a> / <span>' + p.name + '</span>';
   document.getElementById('prod-name').textContent = p.name;
   document.getElementById('prod-spec').textContent = [p.tecido ? 'Tecido: ' + p.tecido : '', p.modelagem ? 'Modelagem: ' + p.modelagem : ''].filter(Boolean).join('  ·  ');
   document.getElementById('prod-price').textContent = brl(p.price);
@@ -1518,7 +1540,7 @@ var TAB_PADRAO = {
 };
 // Todos os tamanhos aceitos (letras e numeracao de calca/bermuda)
 var SIZES_ALL = ['PP', 'P', 'M', 'G', 'GG', 'XG', '36', '38', '40', '42', '44', '46', '48', '50'];
-// Calcas: cintura e quadril maximos do corpo por numeracao (cm)
+// Calças: cintura e quadril maximos do corpo por numeracao (cm)
 var TAB_CALCA = { '36': { c: 72, q: 90 }, '38': { c: 76, q: 94 }, '40': { c: 80, q: 98 }, '42': { c: 84, q: 102 }, '44': { c: 88, q: 106 }, '46': { c: 92, q: 110 }, '48': { c: 96, q: 114 }, '50': { c: 100, q: 118 } };
 function fillPadraoCalca() {
   Object.keys(TAB_CALCA).forEach(function(n) { ['c', 'q'].forEach(function(f) { var el = document.getElementById('ch-' + n + '-' + f); if (el) el.value = TAB_CALCA[n][f]; }); });
@@ -2808,18 +2830,18 @@ renderHome();
     'ENTREGA E RETIRADA EM SÃO FÉLIX DO XINGU': 'ENTREGA Y RETIRO EN SÃO FÉLIX DO XINGU',
     '10% OFF NO PIX': '10% OFF CON PIX',
     'RESPONDEMOS RÁPIDO NO WHATSAPP': 'RESPONDEMOS RÁPIDO POR WHATSAPP',
-    'PROVADOR VIRTUAL DISPONIVEL': 'PROBADOR VIRTUAL DISPONIBLE',
+    'PROVADOR VIRTUAL DISPONÍVEL': 'PROBADOR VIRTUAL DISPONIBLE',
     'PROVE EM CASA SEM COMPROMISSO': 'PRUEBA EN CASA SIN COMPROMISO',
-    'Moletons': 'Sudaderas', 'Calcas': 'Pantalones', 'Calças': 'Pantalones',
-    'Jaquetas': 'Chaquetas', 'Acessorios': 'Accesorios', 'Acessórios': 'Accesorios', 'Provador Virtual': 'Probador Virtual',
+    'Moletons': 'Sudaderas', 'Calças': 'Pantalones', 'Calças': 'Pantalones',
+    'Jaquetas': 'Chaquetas', 'Acessórios': 'Accesorios', 'Acessórios': 'Accesorios', 'Provador Virtual': 'Probador Virtual',
     'Shorts e bermudas': 'Shorts y bermudas', 'Alternar tema': 'Cambiar tema',
     'fala por você.': 'habla por ti.',
-    'Moda em São Félix do Xingu. Escolha no site, confirme pelo WhatsApp e receba em casa ou retire com a gente. Respondemos rápido!': 'Moda en São Félix do Xingu. Elige en la web, confirma por WhatsApp y recíbelo en casa o retíralo con nosotros. ¡Respondemos rápido!',
+    'Escolha no site, confirme pelo WhatsApp e receba em casa em São Félix do Xingu. 10% off no Pix e entrega por apenas R$ 5.': 'Elige en la web, confirma por WhatsApp y recíbelo en casa en São Félix do Xingu. 10% off con Pix y envío por solo R$ 5.',
     'Ver produtos': 'Ver productos', 'Encomenda': 'Por encargo', 'Sob encomenda': 'Por encargo', 'Novidade': 'Novedad', 'Novo': 'Nuevo', 'NOVO': 'NUEVO',
     'Mais vendido': 'Más vendido', 'Promocao': 'Oferta', 'Promoção': 'Oferta',
     'Entrega na cidade': 'Entrega en la ciudad', 'Prove em casa': 'Prueba en casa', '10% off no Pix': '10% off con Pix', 'Resposta rápida': 'Respuesta rápida',
     'Destaques': 'Destacados', 'Escolha a sua': 'Elige la tuya', 'Linha jeans': 'Línea jeans', 'Todos os jeans': 'Todos los jeans',
-    'Novidades': 'Novedades', 'no Pix': 'con Pix', 'Disponível': 'Disponible', 'Looks': 'Looks', 'Looks montados': 'Looks armados', 'Peças deste look': 'Prendas de este look', '✓ Disponível – pronta entrega': '✓ Disponible – entrega inmediata', 'Entrega hoje ou amanhã em São Félix do Xingu.': 'Entrega hoy o mañana en São Félix do Xingu.', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
+    'Novidades': 'Novedades', 'no Pix': 'con Pix', 'Moda masculina': 'Moda masculina', 'na sua porta.': 'en tu puerta.', 'Loja online • São Félix do Xingu - PA': 'Tienda online • São Félix do Xingu - PA', 'Disponível hoje': 'Disponible hoy', 'Pronta entrega • entrega hoje ou amanhã': 'Entrega inmediata • hoy o mañana', 'Sobre a TRAMA': 'Sobre TRAMA', 'Como funciona': 'Cómo funciona', '1. Escolha no site': '1. Elige en la web', 'Veja as peças, os preços e descubra seu tamanho no Provador Virtual.': 'Mira las prendas, los precios y descubre tu talla en el Probador Virtual.', '2. Confirme no WhatsApp': '2. Confirma por WhatsApp', 'O pedido chega pra gente na hora. Sem cadastro e sem complicação.': 'El pedido nos llega al instante. Sin registro y sin complicaciones.', '3. Receba em casa': '3. Recíbelo en casa', 'Entrega em São Félix do Xingu por R$ 5,00, ou retire com a gente sem custo.': 'Entrega en São Félix do Xingu por R$ 5,00, o retíralo con nosotros sin costo.', 'Entrega': 'Entrega', 'Pronta entrega: hoje ou amanhã. Encomenda: chega em até 6 dias, e avisamos assim que chegar.': 'Entrega inmediata: hoy o mañana. Por encargo: llega en hasta 6 días y te avisamos cuando llegue.', '10% de desconto no Pix, ou pague quando receber.': '10% de descuento con Pix, o paga cuando lo recibas.', 'Trocas': 'Cambios', 'Não serviu? Trocamos o tamanho em até 7 dias, com a peça sem uso e com etiqueta. É só chamar no WhatsApp.': '¿No te quedó? Cambiamos la talla en hasta 7 días, con la prenda sin uso y con etiqueta. Solo escríbenos por WhatsApp.', 'Quem somos': 'Quiénes somos', 'A TRAMA é uma loja online daqui de São Félix do Xingu. Atendimento pessoal pelo WhatsApp, do pedido até a entrega na sua casa.': 'TRAMA es una tienda online de São Félix do Xingu. Atención personal por WhatsApp, desde el pedido hasta la entrega en tu casa.', 'Disponível': 'Disponible', 'Looks': 'Looks', 'Looks montados': 'Looks armados', 'Peças deste look': 'Prendas de este look', '✓ Disponível – pronta entrega': '✓ Disponible – entrega inmediata', 'Entrega hoje ou amanhã em São Félix do Xingu.': 'Entrega hoy o mañana en São Félix do Xingu.', 'Combos': 'Combos', 'Leve mais, pague menos': 'Lleva más, paga menos', 'Chegou agora': 'Recién llegado',
     'Toque para ampliar': 'Toca para ampliar', 'Cor:': 'Color:', 'Tamanho - toque para selecionar:': 'Talla - toca para elegir:', 'Qtd': 'Cant.',
     'Adicionar a sacola': 'Agregar a la bolsa', 'Adicionar à sacola': 'Agregar a la bolsa', 'Confirmar pedido agora': 'Confirmar pedido ahora', 'Quero provar em casa': 'Quiero probar en casa',
     'Levamos as peças até você em São Félix do Xingu. Você prova e paga só o que ficar.': 'Llevamos las prendas hasta ti en São Félix do Xingu. Te las pruebas y pagas solo lo que te quedes.',
@@ -2827,8 +2849,8 @@ renderHome();
     'Busto, cintura e quadril: medidas do corpo de quem veste. Comprimento: medida da peça. Tudo em cm.': 'Pecho, cintura y cadera: medidas del cuerpo de quien la usa. Largo: medida de la prenda. Todo en cm.',
     'Descubra seu tamanho pelas suas medidas': 'Descubre tu talla con tus medidas',
     'Peito (cm)': 'Pecho (cm)', 'Quadril (cm)': 'Cadera (cm)',
-    'Genero': 'Género', 'Gênero': 'Género', 'Feminino': 'Femenino', 'Neutro/Unissex': 'Neutro/Unisex',
-    'Encontrar meu tamanho': 'Encontrar mi talla', 'Voce tambem vai gostar': 'También te puede gustar', 'Você também vai gostar': 'También te puede gustar',
+    'Gênero': 'Género', 'Gênero': 'Género', 'Feminino': 'Femenino', 'Neutro/Unissex': 'Neutro/Unisex',
+    'Encontrar meu tamanho': 'Encontrar mi talla', 'Você também vai gostar': 'También te puede gustar', 'Você também vai gostar': 'También te puede gustar',
     'Sua sacola': 'Tu bolsa', 'Sua sacola está vazia.': 'Tu bolsa está vacía.',
     'Continuar comprando': 'Seguir comprando', 'Confirme seu pedido': 'Confirma tu pedido',
     'Seus dados': 'Tus datos', 'Nome completo': 'Nombre completo', 'Como receber': 'Cómo recibir', 'Entrega em casa': 'Entrega a domicilio',
@@ -2843,13 +2865,13 @@ renderHome();
     'Atendemos de segunda a sexta das 19h às 22h, sábado o dia todo e domingo até as 17h. Confirmamos o horário pelo WhatsApp.': 'Atendemos de lunes a viernes de 19h a 22h, sábado todo el día y domingo hasta las 17h. Confirmamos el horario por WhatsApp.',
     'Pagamento': 'Pago', '10% de desconto no total': '10% de descuento en el total', 'Na entrega/retirada': 'Al recibir/retirar', 'Pague quando receber': 'Paga cuando lo recibas',
     'Resumo do pedido': 'Resumen del pedido', 'Desconto Pix (10%)': 'Descuento Pix (10%)', 'Enviar pelo WhatsApp': 'Enviar por WhatsApp',
-    'Voce sera direcionado para conversar comigo': 'Te llevaremos a una conversación conmigo', 'Você será direcionado para conversar comigo': 'Te llevaremos a una conversación conmigo',
+    'Você será direcionado para conversar comigo': 'Te llevaremos a una conversación conmigo', 'Você será direcionado para conversar comigo': 'Te llevaremos a una conversación conmigo',
     'Pedido enviado!': '¡Pedido enviado!',
     'Obrigado por comprar na TRAMA. O WhatsApp abriu com sua sacola pronta, e a gente te responde rapidinho.': 'Gracias por comprar en TRAMA. WhatsApp se abrió con tu bolsa lista y te respondemos rapidito.',
-    'Voltar para inicio': 'Volver al inicio', 'Início': 'Inicio', 'Acerte o tamanho': 'Acierta la talla',
-    'Informe suas medidas e descubra qual tamanho e perfeito para voce!': '¡Ingresa tus medidas y descubre qué talla es perfecta para ti!',
+    'Voltar para o início': 'Volver al inicio', 'Início': 'Inicio', 'Acerte o tamanho': 'Acierta la talla',
+    'Informe suas medidas e descubra qual tamanho é perfeito para você!': '¡Ingresa tus medidas y descubre qué talla es perfecta para ti!',
     '1. Selecione o produto': '1. Elige el producto', '2. Suas medidas': '2. Tus medidas',
-    'Dica: Use fita metrica. Busto = parte mais larga do peito. Cintura = parte mais fina do abdomen. Quadril = parte mais larga dos quadris.': 'Consejo: usa cinta métrica. Pecho = parte más ancha del pecho. Cintura = parte más fina del abdomen. Cadera = parte más ancha de la cadera.',
+    'Dica: Use fita métrica. Busto = parte mais larga do peito. Cintura = parte mais fina do abdômen. Quadril = parte mais larga dos quadris.': 'Consejo: usa cinta métrica. Pecho = parte más ancha del pecho. Cintura = parte más fina del abdomen. Cadera = parte más ancha de la cadera.',
     'Comparamos suas medidas com a tabela de tamanhos da peça. Na dúvida, te ajudamos no WhatsApp.': 'Comparamos tus medidas con la tabla de tallas de la prenda. Si tienes dudas, te ayudamos por WhatsApp.',
     'Moda masculina com identidade e atendimento pessoal.': 'Moda masculina con identidad y atención personalizada.',
     'Categorias': 'Categorías', 'Links': 'Enlaces', 'Sacola': 'Bolsa', 'Contato': 'Contacto', 'Escolher tamanho': 'Elegir talla',
